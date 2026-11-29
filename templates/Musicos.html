@@ -42,20 +42,52 @@
       </div>
     </div>
 
-    <div class="area-asistencia">
-      <div class="panel-asistencia">
-        <p class="fecha-asistencia">{{ fecha_actual }}</p>
+   <div class="area-Musico">
+      <div class="panel-asistencia panel-Mc">
+        <div class="acciones-Mc">
+          <button type="button" class="btn-icono-M btn-icono-Mc" aria-label="Eliminar Musico">
+            <i class="fa-regular fa-trash-can"></i>
+          </button>
+
+          <button type="button" class="btn-icono-M btn-icono-Mc" aria-label="Editar Musico">
+            <i class="fa-regular fa-pen-to-square"></i>
+          </button>
+
+          <button type="button" class="btn-icono-M btn-icono-Mc" aria-label="Agregar Musico">
+            <i class="fa-solid fa-plus"></i>
+          </button>
+        </div>
+
+        <div class="encabezado-Mc">
+          <span>Nombre</span>
+          <span>Instrumento</span>
+          <span>Actividad</span>
+        </div>
 
         <div class="scroll-nombres">
-          <ul class="lista-asistencia">
-            {% for persona in asistencias %}
-            <li>{{ persona.nombre }}</li>
+          <ul class="lista-asistencia lista-Mc">
+            {% for musico in musicos %}
+            <li class="fila-Mc">
+              <span>{{ musico.nombre }}</span>
+              <span>{{ musico.instrumento }}</span>
+              <span>
+                <span class="punto-Mc {{ 'rojo' if musico.faltas > 3 else 'verde' }}"></span>
+              </span>
+            </li>
             {% else %}
-            <li>No hay asistencias registradas aún.</li>
+            <li>No hay músicos registrados aún.</li>
             {% endfor %}
           </ul>
         </div>
       </div>
+    </div>
+
+    <div class="img-fondo-Mc">
+      <img
+        src="../static/img/guitarra.png"
+        class="img-MC"
+        alt="Notas Musicales"
+      />
     </div>
   </body>
 </html>

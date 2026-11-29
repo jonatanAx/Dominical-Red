@@ -5,16 +5,41 @@
   box-sizing: border-box;
 }
 
-/* Fondo degradado diagonal fijo en toda la pantalla y tipografía base */
+/* Fondo base oscuro fijo en toda la pantalla y tipografía base */
 body {
   min-height: 100vh;
-  background: linear-gradient(35deg, #d5cbb8 0%, #9b9282 55%, #5b554b 100%);
+  background: #282828;
   background-attachment: fixed;
   font-family: sans-serif;
+  padding: 0 20px 40px;
 }
+
+/* ==================== CRUZ DE FONDO (INDEX) ==================== */
+
+/* Contenedor centrado en medio de las dos tarjetas de Inicio */
+.img-fondo-index {
+  position: fixed;
+  top: 58%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Cruz blanca centrada entre las tarjetas */
+.img-index {
+  width: 540px;
+  height: auto;
+  display: block;
+  filter: brightness(0) invert(1);
+}
+
+/* ==================== TARJETAS DE INICIO ==================== */
 
 /* Contenedor principal de las tarjetas en Inicio, centradas y separadas horizontalmente */
 .contenedor-tarjetas {
+  position: relative;
+  z-index: 1;
   display: flex;
   justify-content: center;
   gap: 120px;
@@ -59,12 +84,14 @@ body {
 
 /* ==================== NAVBAR PRINCIPAL ==================== */
 
-/* Barra tipo burbuja translúcida con efecto cristal (blur) y bordes redondeados */
+/* Barra tipo burbuja con efecto cristal y bordes redondeados */
 .burbuja {
+  position: relative;
+  z-index: 20;
   max-width: 1100px;
   margin: 30px auto 0;
   padding: 16px 36px;
-  background-color: rgba(110, 108, 102, 0.45);
+  background-color: #A3080B;
   backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.55);
   border-radius: 999px;
@@ -79,6 +106,7 @@ body {
   height: 68px;
   width: auto;
   display: block;
+  filter: brightness(0) invert(1);
 }
 
 /* Fila de botones del menú */
@@ -143,7 +171,7 @@ body {
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  color: #11120d;
+  color: #ffffff;
   font-size: 36px;
   margin-right: 4px;
   transition: transform 0.2s ease;
@@ -174,6 +202,7 @@ body {
 /* Centra el panel de Asistencia debajo del navbar */
 .area-asistencia {
   position: relative;
+  z-index: 1;
   max-width: 860px;
   margin: 36px auto 0;
   display: flex;
@@ -230,6 +259,7 @@ body {
 /* Botón circular flotante (+) fijado a la derecha de la pantalla */
 .btn-mas {
   position: fixed;
+  z-index: 10;
   right: 52px;
   top: 52%;
   transform: translateY(-50%);
@@ -294,9 +324,10 @@ body {
 }
 
 .img-logo-M {
-  height: 54px;
+  height: 68px;
   width: auto;
   display: block;
+  filter: brightness(0) invert(1);
 }
 
 .burbuja-miembros .boton-menu {
@@ -318,6 +349,7 @@ body {
 
 .area-Miembros {
   position: relative;
+  z-index: 1;
   max-width: 960px;
   margin: 34px auto 0;
   display: flex;
@@ -382,6 +414,10 @@ body {
   border-radius: 999px;
   padding: 9px 24px;
   font-size: 16px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   transition: transform 0.2s ease, background-color 0.2s ease;
 }
@@ -413,13 +449,7 @@ body {
 
 /* ==================== MENÚ DESPLEGABLE DE PRIVILEGIOS ==================== */
 
-/* z-index para que la burbuja y su menú floten por encima de las tarjetas de abajo */
-.burbuja {
-  position: relative;
-  z-index: 20;
-}
-
-/* Tamaño un poco más compacto para que quepan los 4 botones en fila */
+/* Tamaño un poco más compacto para que quepan los botones en fila */
 .burbuja .boton-menu {
   padding: 14px 30px;
   font-size: 18px;
@@ -455,12 +485,17 @@ body {
   left: -10px;
   min-width: 190px;
   padding: 18px 24px 24px;
-  background-color: rgba(110, 108, 102, 0.72);
+ background-color: #E50914;
   backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.55);
   border-radius: 34px;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
   z-index: 50;
+}
+
+.lista-privilegios :hover{
+  transform: translateY(-2px);
+  opacity: 0.95;
 }
 
 /* Muestra la lista al pasar el ratón o al tocar/enfocar en pantallas táctiles */
@@ -471,7 +506,7 @@ body {
   gap: 6px;
 }
 
-/* Cada opción (Ujieres, Alabanza, Sonido, Limpieza) con estilo píldora ajustado al texto */
+/* Cada opción con estilo píldora ajustado al texto */
 .burbuja .lista-privilegios .item-privilegio {
   padding: 10px 24px;
   font-size: 16px;
@@ -479,15 +514,97 @@ body {
   width: auto;
 }
 
-/* =========================================================*/
+/* ==================== MENU MUSICOS (-Mc) ==================== */
 
-/* Margen lateral para que el contenido no pegue a los bordes en pantallas medianas */
-body {
-  padding: 0 20px 40px;
+.area-Musico {
+  position: relative;
+  z-index: 1;
+  max-width: 900px;
+  margin: 36px auto 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.panel-Mc {
+  max-width: 680px;
+}
+
+.img-fondo-Mc {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.img-MC {
+  position: absolute;
+  bottom: -20px;
+  left: -20px;
+  width: 500px;
+  height: auto;
+  filter: brightness(0) invert(1);
+}
+
+/* Fila superior derecha con los botones circulares igual que en Miembros */
+.acciones-Mc {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+/* Encabezados y filas de músicos en 3 columnas */
+.encabezado-Mc,
+.fila-Mc {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.encabezado-Mc {
+  font-size: 16px;
+  color: #11120d;
+  margin-bottom: 22px;
+}
+
+.encabezado-Mc span:nth-child(2),
+.encabezado-Mc span:nth-child(3),
+.fila-Mc span:nth-child(2),
+.fila-Mc span:nth-child(3) {
+  text-align: center;
+}
+
+/* Puntito de actividad (verde al día, rojo con más de 3 faltas) */
+.punto-Mc {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.punto-Mc.verde {
+  background-color: #16e000;
+}
+
+.punto-Mc.rojo {
+  background-color: #ff0000;
+}
+
+/* Ajuste leve de altura para que la lista tenga buen espacio con los botones arriba */
+.panel-Mc .scroll-nombres {
+  max-height: 250px;
 }
 
 /* ==================== RESPONSIVE (Móviles y tablets <= 850px) ==================== */
 @media (max-width: 850px) {
+  .img-fondo-index {
+    display: none;
+  }
+
   /* Apila logo y menú en columna dentro de las burbujas */
   .burbuja,
   .burbuja-asistencia,
@@ -606,7 +723,8 @@ body {
     min-height: 340px;
   }
 
-  .acciones-M {
+  .acciones-M,
+  .acciones-Mc {
     justify-content: center;
     flex-wrap: wrap;
     gap: 8px;
@@ -621,5 +739,11 @@ body {
     width: 40px;
     height: 40px;
     font-size: 16px;
+  }
+
+  /* Ajustes de espacio en la vista de Músicos en móvil */
+  .area-Musico {
+    margin-top: 24px;
+    padding-bottom: 40px;
   }
 }
