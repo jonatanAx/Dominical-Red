@@ -17,6 +17,7 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     />
+    
   </head>
   <body class="lista-Musicos">
     <header class="burbuja burbuja-asistencia">
@@ -55,27 +56,30 @@
         <div class="acciones-Mc">
           <button
             type="button"
+            id="btnEliminarMusico"
             class="btn-icono-M btn-icono-Mc"
             aria-label="Eliminar Musico"
-            title="Eliminar"
+            title="Eliminar seleccionado"
           >
             <i class="fa-regular fa-trash-can"></i>
           </button>
 
           <button
             type="button"
+            id="btnEditarMusico"
             class="btn-icono-M btn-icono-Mc"
             aria-label="Editar Musico"
-            title="Editar"
+            title="Editar seleccionado"
           >
             <i class="fa-regular fa-pen-to-square"></i>
           </button>
 
           <button
             type="button"
+            id="btnAgregarMusico"
             class="btn-icono-M btn-icono-Mc"
             aria-label="Agregar Musico"
-            title="Agregar"
+            title="Agregar músico"
           >
             <i class="fa-solid fa-plus"></i>
           </button>
@@ -95,11 +99,11 @@
               tabindex="0"
               role="button"
               data-nombre="{{ musico.nombre }}"
-              data-edad="{{ musico.edad if musico.edad is defined else 'No registrada' }}"
+              data-edad="{{ musico.edad if musico.edad is not none else '' }}"
               data-rol="{{ musico.instrumento }}"
               data-rol-label="Instrumento"
               data-faltas="{{ musico.faltas if musico.faltas is defined else 0 }}"
-              data-asistencias="{{ musico.asistencias if musico.asistencias is defined else '—' }}"
+              data-asistencias="{{ musico.asistencias if musico.asistencias is defined else 0 }}"
               data-ultima-falta="{{ musico.ultima_falta if musico.ultima_falta is defined else 'Sin registro' }}"
             >
               <span class="nombre-item">{{ musico.nombre }}</span>
@@ -175,6 +179,91 @@
       </div>
     </div>
 
+    <!-- MODAL AGREGAR MÚSICO -->
+    <div class="modal-historial-overlay" id="modalAgregarMusico" aria-hidden="true">
+      <div class="tarjeta-historial" role="dialog" aria-modal="true">
+        <div class="historial-top">
+          <div>
+            <span class="historial-etiqueta">Miembro con privilegio musical</span>
+            <h3>Agregar músico</h3>
+          </div>
+          <button type="button" class="btn-cerrar-historial" id="cerrarAgregarMusico" aria-label="Cerrar">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <form action="/agregar-registro" method="POST" class="form-modal-grid">
+          <input type="hidden" name="origen" value="musicos" />
+          <input type="hidden" name="es_musico" value="1" />
+          <div class="form-campo">
+            <label for="addMusicoNombre">Nombre completo</label>
+            <input type="text" id="addMusicoNombre" name="nombre" required placeholder="Ej. Luis Martínez" />
+          </div>
+          <div class="form-campo">
+            <label for="addMusicoEdad">Edad</label>
+            <input type="number" id="addMusicoEdad" name="edad" min="1" max="110" placeholder="Ej. 22" />
+          </div>
+          <div class="form-campo">
+            <label for="addMusicoInst">Instrumento</label>
+            <input type="text" id="addMusicoInst" name="instrumento" required placeholder="Ej. Bajo, Piano, Batería" />
+          </div>
+          <button type="submit" class="boton-menu btn-submit-modal">Guardar músico</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL EDITAR MÚSICO -->
+    <div class="modal-historial-overlay" id="modalEditarMusico" aria-hidden="true">
+      <div class="tarjeta-historial" role="dialog" aria-modal="true">
+        <div class="historial-top">
+          <div>
+            <span class="historial-etiqueta">Actualizar registro</span>
+            <h3>Editar músico</h3>
+          </div>
+          <button type="button" class="btn-cerrar-historial" id="cerrarEditarMusico" aria-label="Cerrar">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <form action="/editar-registro" method="POST" class="form-modal-grid">
+          <input type="hidden" name="origen" value="musicos" />
+          <input type="hidden" id="editMusicoOriginal" name="nombre_original" />
+          <div class="form-campo">
+            <label for="editMusicoSelector">Seleccionar músico</label>
+            <select id="editMusicoSelector">
+              {% for m in musicos %}
+              <option value="{{ m.nombre }}">{{ m.nombre }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-campo">
+            <label for="editMusicoNombre">Nombre</label>
+            <input type="text" id="editMusicoNombre" name="nombre" required />
+          </div>
+          <div class="form-campo">
+            <label for="editMusicoInst">Instrumento</label>
+            <input type="text" id="editMusicoInst" name="rol_o_area" />
+          </div>
+          <div class="form-campo">
+            <label for="editMusicoFaltas">Faltas</label>
+            <input type="number" id="editMusicoFaltas" name="faltas" min="0" />
+          </div>
+          <div class="form-campo">
+            <label for="editMusicoAsistencias">Asistencias</label>
+            <input type="number" id="editMusicoAsistencias" name="asistencias" min="0" />
+          </div>
+          <div class="form-campo">
+            <label for="editMusicoUltima">Última falta</label>
+            <input type="text" id="editMusicoUltima" name="ultima_falta" />
+          </div>
+          <button type="submit" class="boton-menu btn-submit-modal">Guardar cambios</button>
+        </form>
+      </div>
+    </div>
+
+    <form id="formEliminarMusico" action="/eliminar-registro" method="POST" style="display: none;">
+      <input type="hidden" name="origen" value="musicos" />
+      <input type="hidden" id="deleteMusicoNombre" name="nombre" />
+    </form>
+
     <div class="img-fondo-Mc">
       <img
         src="../static/img/guitarra.png"
@@ -186,11 +275,30 @@
     <script>
       (function () {
         const inputBuscar = document.getElementById("buscarMusico");
-        const filas = document.querySelectorAll(".fila-clickeable");
-        const modal = document.getElementById("modalHistorial");
-        const btnCerrar = document.getElementById("cerrarModalHistorial");
+        const filas = Array.from(document.querySelectorAll("#listaMusicos .fila-clickeable"));
+        const modalHist = document.getElementById("modalHistorial");
+        const modalAdd = document.getElementById("modalAgregarMusico");
+        const modalEdit = document.getElementById("modalEditarMusico");
 
-        // Filtro rápido por nombre o instrumento
+        let filaSeleccionada = filas[0] || null;
+        function marcarSeleccion(fila) {
+          filas.forEach((f) => f.classList.remove("fila-seleccionada"));
+          if (fila) {
+            fila.classList.add("fila-seleccionada");
+            filaSeleccionada = fila;
+          }
+        }
+        if (filaSeleccionada) marcarSeleccion(filaSeleccionada);
+
+        function abrirOverlay(el) {
+          el.classList.add("activo");
+          el.setAttribute("aria-hidden", "false");
+        }
+        function cerrarOverlay(el) {
+          el.classList.remove("activo");
+          el.setAttribute("aria-hidden", "true");
+        }
+
         if (inputBuscar) {
           inputBuscar.addEventListener("input", () => {
             const termino = inputBuscar.value.toLowerCase().trim();
@@ -201,14 +309,14 @@
           });
         }
 
-        // Abrir tarjeta de historial al hacer clic o presionar Enter
         function abrirHistorial(fila) {
+          marcarSeleccion(fila);
           const faltas = parseInt(fila.dataset.faltas || "0", 10);
           const enAlerta = faltas > 3;
 
           document.getElementById("historialNombre").textContent = fila.dataset.nombre || "Sin nombre";
           document.getElementById("historialEdad").textContent =
-            fila.dataset.edad && fila.dataset.edad !== "No registrada"
+            fila.dataset.edad && fila.dataset.edad !== ""
               ? `${fila.dataset.edad} años`
               : "No registrada";
           document.getElementById("historialRolTitulo").textContent = fila.dataset.rolLabel || "Instrumento";
@@ -224,17 +332,12 @@
             ? `En observación (${faltas} faltas este año)`
             : "Al día en asistencia";
 
-          modal.classList.add("activo");
-          modal.setAttribute("aria-hidden", "false");
-        }
-
-        function cerrarHistorial() {
-          modal.classList.remove("activo");
-          modal.setAttribute("aria-hidden", "true");
+          abrirOverlay(modalHist);
         }
 
         filas.forEach((fila) => {
-          fila.addEventListener("click", () => abrirHistorial(fila));
+          fila.addEventListener("click", () => marcarSeleccion(fila));
+          fila.addEventListener("dblclick", () => abrirHistorial(fila));
           fila.addEventListener("keydown", (e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
@@ -243,13 +346,50 @@
           });
         });
 
-        btnCerrar.addEventListener("click", cerrarHistorial);
-        modal.addEventListener("click", (e) => {
-          if (e.target === modal) cerrarHistorial();
+        document.getElementById("btnAgregarMusico").addEventListener("click", () => abrirOverlay(modalAdd));
+        document.getElementById("cerrarAgregarMusico").addEventListener("click", () => cerrarOverlay(modalAdd));
+
+        const editSelector = document.getElementById("editMusicoSelector");
+        function cargarDatosEditar(nombreBuscado) {
+          const encontrada = filas.find((f) => f.dataset.nombre === nombreBuscado) || filaSeleccionada;
+          if (!encontrada) return;
+          document.getElementById("editMusicoOriginal").value = encontrada.dataset.nombre || "";
+          document.getElementById("editMusicoNombre").value = encontrada.dataset.nombre || "";
+          document.getElementById("editMusicoInst").value = encontrada.dataset.rol || "";
+          document.getElementById("editMusicoFaltas").value = encontrada.dataset.faltas || 0;
+          document.getElementById("editMusicoAsistencias").value = encontrada.dataset.asistencias || 0;
+          document.getElementById("editMusicoUltima").value = encontrada.dataset.ultimaFalta || "Sin registro";
+          if (editSelector) editSelector.value = encontrada.dataset.nombre || "";
+        }
+        if (editSelector) {
+          editSelector.addEventListener("change", () => cargarDatosEditar(editSelector.value));
+        }
+        document.getElementById("btnEditarMusico").addEventListener("click", () => {
+          cargarDatosEditar(filaSeleccionada ? filaSeleccionada.dataset.nombre : "");
+          abrirOverlay(modalEdit);
+        });
+        document.getElementById("cerrarEditarMusico").addEventListener("click", () => cerrarOverlay(modalEdit));
+
+        document.getElementById("btnEliminarMusico").addEventListener("click", () => {
+          if (!filaSeleccionada) return;
+          const nombre = filaSeleccionada.dataset.nombre;
+          if (confirm(`¿Quitar a "${nombre}" de músicos?`)) {
+            document.getElementById("deleteMusicoNombre").value = nombre;
+            document.getElementById("formEliminarMusico").submit();
+          }
+        });
+
+        document.getElementById("cerrarModalHistorial").addEventListener("click", () => cerrarOverlay(modalHist));
+        [modalHist, modalAdd, modalEdit].forEach((m) => {
+          m.addEventListener("click", (e) => {
+            if (e.target === m) cerrarOverlay(m);
+          });
         });
         document.addEventListener("keydown", (e) => {
-          if (e.key === "Escape" && modal.classList.contains("activo")) {
-            cerrarHistorial();
+          if (e.key === "Escape") {
+            [modalHist, modalAdd, modalEdit].forEach((m) => {
+              if (m.classList.contains("activo")) cerrarOverlay(m);
+            });
           }
         });
       })();

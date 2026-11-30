@@ -49,6 +49,17 @@
             <a href="Musicos.html" class="boton-menu item-privilegio">Musicos</a>
           </div>
         </div>
+
+        <button
+          type="button"
+          id="btnInfoColoresIndex"
+          class="btn-icono-M btn-info-M"
+          aria-label="Información de colores"
+          title="Significado de los colores"
+          style="background-color: rgba(255, 255, 255, 0.9); border-color: rgba(255, 255, 255, 0.7);"
+        >
+          <i class="fa-solid fa-info"></i>
+        </button>
       </nav>
     </header>
 
@@ -79,7 +90,25 @@
           </div>
           <ul class="lista-nombres">
             {% for miembro in miembros %}
-            <li>{{ miembro.nombre }}</li>
+              {% set f = miembro.faltas or 0 %}
+              {% if f > 4 %}
+                {% set color_act = 'rojo' %}
+              {% elif f >= 3 %}
+                {% set color_act = 'amarillo' %}
+              {% else %}
+                {% set color_act = 'verde' %}
+              {% endif %}
+            <li>
+              <span class="nombre-con-badge">
+                <span class="grupo-puntos-estado">
+                  {% if miembro.es_nuevo %}
+                  <span class="punto-nuevo" title="Miembro nuevo"></span>
+                  {% endif %}
+                  <span class="punto-actividad {{ color_act }}" title="Estado por inasistencias"></span>
+                </span>
+                <span>{{ miembro.nombre }}</span>
+              </span>
+            </li>
             {% else %}
             <li class="lista-vacia">Sin miembros aún</li>
             {% endfor %}
@@ -88,6 +117,76 @@
       </a>
     </main>
 
+    <!-- TARJETA INFORMATIVA DE COLORES -->
+    <div class="modal-historial-overlay" id="modalInfoColoresIndex" aria-hidden="true">
+      <div
+        class="tarjeta-historial"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="tituloInfoColoresIndex"
+      >
+        <div class="historial-top">
+          <div>
+            <span class="historial-etiqueta">Guía visual</span>
+            <h3 id="tituloInfoColoresIndex">Significado de los colores</h3>
+          </div>
+          <button
+            type="button"
+            class="btn-cerrar-historial"
+            id="cerrarInfoColoresIndex"
+            aria-label="Cerrar tarjeta"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="leyenda-colores-lista">
+          <div class="leyenda-item">
+            <div class="leyenda-puntos-dobles">
+              <span class="punto-actividad verde"></span>
+            </div>
+            <div class="leyenda-texto">
+              <span class="leyenda-titulo">Verde</span>
+              <span class="leyenda-desc">Actividad normal (0 a 2 inasistencias).</span>
+            </div>
+          </div>
+
+          <div class="leyenda-item">
+            <div class="leyenda-puntos-dobles">
+              <span class="punto-actividad amarillo"></span>
+            </div>
+            <div class="leyenda-texto">
+              <span class="leyenda-titulo">Amarillo</span>
+              <span class="leyenda-desc">Inicia con 3 inasistencias y se mantiene hasta 4.</span>
+            </div>
+          </div>
+
+          <div class="leyenda-item">
+            <div class="leyenda-puntos-dobles">
+              <span class="punto-actividad rojo"></span>
+            </div>
+            <div class="leyenda-texto">
+              <span class="leyenda-titulo">Rojo</span>
+              <span class="leyenda-desc">A partir de que pasa de 4 inasistencias (5 o más).</span>
+            </div>
+          </div>
+
+          <div class="leyenda-item">
+            <div class="leyenda-puntos-dobles">
+              <span class="punto-nuevo"></span>
+              <span class="punto-actividad verde"></span>
+            </div>
+            <div class="leyenda-texto">
+              <span class="leyenda-titulo">Miembros nuevos (2 puntos)</span>
+              <span class="leyenda-desc">
+                Llevan el punto azul de miembro nuevo junto al punto que marca su actividad.
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="img-fondo-index">
       <img
         src="../static/img/cruz22.png"
@@ -95,5 +194,36 @@
         alt=""
       />
     </div>
+
+    <script>
+      (function () {
+        const btnAbrir = document.getElementById("btnInfoColoresIndex");
+        const modal = document.getElementById("modalInfoColoresIndex");
+        const btnCerrar = document.getElementById("cerrarInfoColoresIndex");
+
+        if (!btnAbrir || !modal) return;
+
+        function abrir() {
+          modal.classList.add("activo");
+          modal.setAttribute("aria-hidden", "false");
+        }
+
+        function cerrar() {
+          modal.classList.remove("activo");
+          modal.setAttribute("aria-hidden", "true");
+        }
+
+        btnAbrir.addEventListener("click", abrir);
+        if (btnCerrar) btnCerrar.addEventListener("click", cerrar);
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) cerrar();
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && modal.classList.contains("activo")) {
+            cerrar();
+          }
+        });
+      })();
+    </script>
   </body>
 </html>

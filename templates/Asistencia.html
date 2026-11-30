@@ -12,7 +12,7 @@
       rel="stylesheet"
     />
 
-    <link rel="stylesheet" href="../static/css/style.css" />
+    <link rel="stylesheet" href="/static/css/style.css" />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
@@ -21,9 +21,9 @@
   <body class="vista-asistencia">
     <header class="burbuja burbuja-asistencia">
       <div class="logo-container">
-        <a href="index.html">
+        <a href="/index.html">
           <img
-            src="../static/img/1-removebg-preview.png"
+            src="/static/img/1-removebg-preview.png"
             alt="Red Dominical"
             class="img-logo"
           />
@@ -50,48 +50,246 @@
       </nav>
     </header>
 
-    <main class="area-asistencia">
-      <div class="panel-asistencia">
+    <main class="area-asistencia area-asistencia-multiple">
+      {% for tarjeta in tarjetas_asistencia %}
+      <section class="panel-asistencia tarjeta-sesion-asistencia" data-fecha="{{ tarjeta.fecha }}">
         <div class="encabezado-asistencia-top">
-          <p class="fecha-asistencia">{{ fecha_actual }}</p>
-          <span class="contador-tarjeta">{{ asistencias|length }}</span>
+          <p class="fecha-asistencia">{{ tarjeta.fecha }}</p>
+          <div class="controles-tarjeta-asistencia">
+            <span class="contador-tarjeta">{{ tarjeta.personas|length }}</span>
+            <button
+              type="button"
+              class="btn-icono-M btn-abrir-modal-asistencia"
+              aria-label="Nueva asistencia"
+              title="Registrar nueva asistencia"
+            >
+              <i class="fa-solid fa-pencil"></i>
+            </button>
+            <form
+              action="/eliminar-tarjeta-asistencia"
+              method="POST"
+              class="form-eliminar-tarjeta"
+              onsubmit="return confirm('¿Eliminar la tarjeta de asistencia de {{ tarjeta.fecha }}?');"
+            >
+              <input type="hidden" name="sesion" value="{{ tarjeta.sesion }}" />
+              <input type="hidden" name="fecha" value="{{ tarjeta.fecha }}" />
+              <button
+                type="submit"
+                class="btn-icono-M"
+                aria-label="Eliminar tarjeta"
+                title="Eliminar esta tarjeta de asistencia"
+              >
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+            </form>
+          </div>
         </div>
 
         <div class="scroll-nombres">
-          <ul class="lista-asistencia" id="listaAsistencia">
-            {% for persona in asistencias %}
+          <ul class="lista-asistencia">
+            {% for persona in tarjeta.personas %}
             <li class="item-asistencia">{{ persona.nombre }}</li>
             {% else %}
-            <li class="lista-vacia-asistencia">No hay asistencias registradas aún.</li>
+            <li class="lista-vacia-asistencia">Sin nombres en esta tarjeta.</li>
             {% endfor %}
           </ul>
         </div>
-      </div>
+      </section>
+      {% else %}
+      <section class="panel-asistencia tarjeta-sesion-asistencia">
+        <div class="encabezado-asistencia-top">
+          <p class="fecha-asistencia">{{ fecha_actual }}</p>
+          <div class="controles-tarjeta-asistencia">
+            <span class="contador-tarjeta">0</span>
+            <button
+              type="button"
+              class="btn-icono-M btn-abrir-modal-asistencia"
+              aria-label="Nueva asistencia"
+              title="Crear nueva tarjeta de asistencia"
+            >
+              <i class="fa-solid fa-pencil"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="scroll-nombres">
+          <ul class="lista-asistencia">
+            <li class="lista-vacia-asistencia">
+              No hay tarjetas de asistencia. Usa el botón + o el lápiz para crear una.
+            </li>
+          </ul>
+        </div>
+      </section>
+      {% endfor %}
 
       <button
         type="button"
+        id="btnFlotanteAsistencia"
         class="btn-mas"
-        aria-label="Agregar Asistencia"
-        title="Agregar asistencia"
+        aria-label="Nueva asistencia"
+        title="Nueva asistencia"
       >
         <i class="fa-solid fa-plus"></i>
       </button>
     </main>
 
+    <!-- MODAL PARA MARCAR NUEVA ASISTENCIA -->
+    <div class="modal-historial-overlay" id="modalTomarAsistencia" aria-hidden="true">
+      <div
+        class="tarjeta-historial"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="tituloTomarAsistencia"
+      >
+        <div class="historial-top">
+          <div>
+            <span class="historial-etiqueta">Nueva tarjeta · {{ fecha_actual }}</span>
+            <h3 id="tituloTomarAsistencia">Marcar asistencia</h3>
+          </div>
+          <button
+            type="button"
+            class="btn-cerrar-historial"
+            id="cerrarModalAsistencia"
+            aria-label="Cerrar ventana"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <form action="/tomar-asistencia" method="POST" class="form-modal-grid">
+          <div class="form-campo">
+            <label for="fechaNuevaAsistencia">Fecha / etiqueta de la tarjeta</label>
+            <input
+              type="text"
+              id="fechaNuevaAsistencia"
+              name="fecha_tarjeta"
+              value="{{ fecha_actual }}"
+              required
+            />
+          </div>
+
+          <div class="barra-rapida-cheques">
+            <span id="contadorMarcados" class="texto-contador-cheques">0 seleccionados</span>
+            <div class="grupo-botones-cheques">
+              <button type="button" class="btn-mini-accion" id="btnMarcarTodos">Todos</button>
+              <button type="button" class="btn-mini-accion" id="btnLimpiarCheques">Limpiar</button>
+            </div>
+          </div>
+
+          <div class="checklist-miembros" id="listaChequesMiembros">
+            {% for persona in candidatos %}
+            <label class="fila-cheque">
+              <div>
+                <div class="nombre-cheque">{{ persona.nombre }}</div>
+                {% if persona.instrumento and persona.instrumento != '—' %}
+                <div class="rol-cheque">Músico · {{ persona.instrumento }}</div>
+                {% elif persona.area %}
+                <div class="rol-cheque">{{ persona.area }}</div>
+                {% endif %}
+              </div>
+              <input
+                type="checkbox"
+                name="nombres"
+                value="{{ persona.nombre }}"
+                class="chk-asistencia"
+              />
+            </label>
+            {% else %}
+            <p class="lista-vacia-modal">No hay miembros registrados.</p>
+            {% endfor %}
+          </div>
+
+          <button type="submit" class="boton-menu btn-submit-modal">
+            Guardar nueva tarjeta
+          </button>
+        </form>
+      </div>
+    </div>
+
     <script>
       (function () {
         const inputBuscar = document.getElementById("buscarAsistencia");
-        const items = document.querySelectorAll(".item-asistencia");
+        const tarjetas = Array.from(document.querySelectorAll(".tarjeta-sesion-asistencia"));
+        const modal = document.getElementById("modalTomarAsistencia");
+        const botonesAbrir = [
+          document.getElementById("btnFlotanteAsistencia"),
+          ...Array.from(document.querySelectorAll(".btn-abrir-modal-asistencia")),
+        ].filter(Boolean);
+        const btnCerrar = document.getElementById("cerrarModalAsistencia");
+        const checkboxes = Array.from(document.querySelectorAll(".chk-asistencia"));
+        const contadorMarcados = document.getElementById("contadorMarcados");
+        const btnMarcarTodos = document.getElementById("btnMarcarTodos");
+        const btnLimpiarCheques = document.getElementById("btnLimpiarCheques");
+
+        function actualizarContador() {
+          const total = checkboxes.filter((c) => c.checked).length;
+          if (contadorMarcados) {
+            contadorMarcados.textContent = `${total} seleccionado${total === 1 ? "" : "s"}`;
+          }
+        }
+
+        checkboxes.forEach((chk) => {
+          chk.addEventListener("change", actualizarContador);
+        });
+
+        if (btnMarcarTodos) {
+          btnMarcarTodos.addEventListener("click", () => {
+            checkboxes.forEach((c) => (c.checked = true));
+            actualizarContador();
+          });
+        }
+
+        if (btnLimpiarCheques) {
+          btnLimpiarCheques.addEventListener("click", () => {
+            checkboxes.forEach((c) => (c.checked = false));
+            actualizarContador();
+          });
+        }
 
         if (inputBuscar) {
           inputBuscar.addEventListener("input", () => {
             const termino = inputBuscar.value.toLowerCase().trim();
-            items.forEach((item) => {
-              const texto = item.textContent.toLowerCase();
-              item.style.display = texto.includes(termino) ? "" : "none";
+            tarjetas.forEach((tarjeta) => {
+              const items = Array.from(tarjeta.querySelectorAll(".item-asistencia"));
+              if (!termino) {
+                items.forEach((item) => (item.style.display = ""));
+                tarjeta.style.display = "";
+                return;
+              }
+              let coincidencias = 0;
+              items.forEach((item) => {
+                const match = item.textContent.toLowerCase().includes(termino);
+                item.style.display = match ? "" : "none";
+                if (match) coincidencias++;
+              });
+              const fechaMatch = (tarjeta.dataset.fecha || "").toLowerCase().includes(termino);
+              tarjeta.style.display = coincidencias > 0 || fechaMatch ? "" : "none";
             });
           });
         }
+
+        function abrirModal() {
+          checkboxes.forEach((c) => (c.checked = false));
+          actualizarContador();
+          modal.classList.add("activo");
+          modal.setAttribute("aria-hidden", "false");
+        }
+
+        function cerrarModal() {
+          modal.classList.remove("activo");
+          modal.setAttribute("aria-hidden", "true");
+        }
+
+        botonesAbrir.forEach((btn) => btn.addEventListener("click", abrirModal));
+        if (btnCerrar) btnCerrar.addEventListener("click", cerrarModal);
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) cerrarModal();
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && modal.classList.contains("activo")) {
+            cerrarModal();
+          }
+        });
       })();
     </script>
   </body>

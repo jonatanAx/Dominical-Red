@@ -17,6 +17,7 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     />
+    
 </head>
 <body class="lista-Faltas">
     <header class="burbuja burbuja-asistencia">
@@ -55,27 +56,30 @@
         <div class="acciones-Ft">
           <button
             type="button"
+            id="btnEliminarFalta"
             class="btn-icono-M btn-icono-Ft"
             aria-label="Eliminar Falta"
-            title="Eliminar"
+            title="Limpiar faltas del seleccionado"
           >
             <i class="fa-regular fa-trash-can"></i>
           </button>
 
           <button
             type="button"
+            id="btnEditarFalta"
             class="btn-icono-M btn-icono-Ft"
             aria-label="Editar Falta"
-            title="Editar"
+            title="Editar faltas"
           >
             <i class="fa-regular fa-pen-to-square"></i>
           </button>
 
           <button
             type="button"
+            id="btnAgregarFalta"
             class="btn-icono-M btn-icono-Ft"
             aria-label="Agregar Falta"
-            title="Agregar"
+            title="Registrar falta"
           >
             <i class="fa-solid fa-plus"></i>
           </button>
@@ -83,37 +87,38 @@
 
         <div class="encabezado-Ft">
           <span>Nombre</span>
-          <span>Instrumento</span>
-          <span>Actividad</span>
+          <span>Área / Instr.</span>
+          <span>Faltas</span>
         </div>
 
         <div class="scroll-nombres">
           <ul class="lista-asistencia lista-Ft" id="listaFaltas">
-            {% for musico in musicos %}
+            {% for persona in personas_faltas %}
             <li
               class="fila-Ft fila-clickeable"
               tabindex="0"
               role="button"
-              data-categoria="Control de Faltas"
-              data-nombre="{{ musico.nombre }}"
-              data-edad="{{ musico.edad if musico.edad is defined else 'No registrada' }}"
-              data-rol="{{ musico.instrumento }}"
-              data-rol-label="Instrumento"
-              data-faltas="{{ musico.faltas if musico.faltas is defined else 0 }}"
-              data-asistencias="{{ musico.asistencias if musico.asistencias is defined else '—' }}"
-              data-ultima-falta="{{ musico.ultima_falta if musico.ultima_falta is defined else 'Sin registro' }}"
+              data-categoria="Control de Faltas ({{ persona.categoria }})"
+              data-nombre="{{ persona.nombre }}"
+              data-edad="{{ persona.edad if persona.edad is not none else '' }}"
+              data-rol="{{ persona.instrumento }}"
+              data-rol-label="{{ 'Instrumento' if persona.categoria == 'Músico' else 'Área' }}"
+              data-faltas="{{ persona.faltas }}"
+              data-asistencias="{{ persona.asistencias }}"
+              data-ultima-falta="{{ persona.ultima_falta }}"
             >
-              <span class="nombre-item">{{ musico.nombre }}</span>
-              <span>{{ musico.instrumento }}</span>
+              <span class="nombre-item">{{ persona.nombre }}</span>
+              <span>{{ persona.instrumento }}</span>
               <span>
                 <span
-                  class="punto-Ft {{ 'rojo' if musico.faltas > 3 else 'verde' }}"
-                  title="{{ musico.faltas }} faltas en el año"
+                  class="punto-Ft {{ 'rojo' if persona.faltas > 3 else 'verde' }}"
+                  title="{{ persona.faltas }} faltas en el año"
                 ></span>
+                <small style="margin-left: 6px; font-weight: 600;">{{ persona.faltas }}</small>
               </span>
             </li>
             {% else %}
-            <li class="lista-vacia-Ft">No hay músicos registrados aún.</li>
+            <li class="lista-vacia-Ft">No hay personas con faltas registradas aún.</li>
             {% endfor %}
           </ul>
         </div>
@@ -155,7 +160,7 @@
           </div>
 
           <div class="historial-dato">
-            <span class="dato-titulo" id="historialRolTitulo">Instrumento</span>
+            <span class="dato-titulo" id="historialRolTitulo">Área / Instrumento</span>
             <span class="dato-valor" id="historialRol">—</span>
           </div>
 
@@ -176,6 +181,86 @@
       </div>
     </div>
 
+    <!-- MODAL AGREGAR FALTA -->
+    <div class="modal-historial-overlay" id="modalAgregarFalta" aria-hidden="true">
+      <div class="tarjeta-historial" role="dialog" aria-modal="true">
+        <div class="historial-top">
+          <div>
+            <span class="historial-etiqueta">Registro de inasistencia</span>
+            <h3>Agregar falta</h3>
+          </div>
+          <button type="button" class="btn-cerrar-historial" id="cerrarAgregarFalta" aria-label="Cerrar">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <form action="/agregar-registro" method="POST" class="form-modal-grid">
+          <input type="hidden" name="origen" value="faltas" />
+          <div class="form-campo">
+            <label for="addFaltaPersona">Miembro / Músico</label>
+            <select id="addFaltaPersona" name="nombre_falta" required>
+              {% for c in todos_candidatos %}
+              <option value="{{ c.nombre }}">{{ c.nombre }} ({{ c.faltas }} faltas)</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-campo">
+            <label for="addFaltaCantidad">Cantidad a sumar</label>
+            <input type="number" id="addFaltaCantidad" name="incremento_faltas" min="1" value="1" />
+          </div>
+          <div class="form-campo">
+            <label for="addFaltaMotivo">Motivo / Nota</label>
+            <input type="text" id="addFaltaMotivo" name="motivo" placeholder="Ej. No avisó" />
+          </div>
+          <button type="submit" class="boton-menu btn-submit-modal">Registrar falta</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL EDITAR FALTA -->
+    <div class="modal-historial-overlay" id="modalEditarFalta" aria-hidden="true">
+      <div class="tarjeta-historial" role="dialog" aria-modal="true">
+        <div class="historial-top">
+          <div>
+            <span class="historial-etiqueta">Actualizar faltas</span>
+            <h3>Editar registro</h3>
+          </div>
+          <button type="button" class="btn-cerrar-historial" id="cerrarEditarFalta" aria-label="Cerrar">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <form action="/editar-registro" method="POST" class="form-modal-grid">
+          <input type="hidden" name="origen" value="faltas" />
+          <input type="hidden" id="editFaltaOriginal" name="nombre_original" />
+          <div class="form-campo">
+            <label for="editFaltaNombre">Nombre</label>
+            <input type="text" id="editFaltaNombre" name="nombre" required />
+          </div>
+          <div class="form-campo">
+            <label for="editFaltaRol">Área / Instrumento</label>
+            <input type="text" id="editFaltaRol" name="rol_o_area" />
+          </div>
+          <div class="form-campo">
+            <label for="editFaltaTotal">Total de faltas</label>
+            <input type="number" id="editFaltaTotal" name="faltas" min="0" />
+          </div>
+          <div class="form-campo">
+            <label for="editFaltaAsistencias">Asistencias</label>
+            <input type="number" id="editFaltaAsistencias" name="asistencias" min="0" />
+          </div>
+          <div class="form-campo">
+            <label for="editFaltaUltima">Última falta</label>
+            <input type="text" id="editFaltaUltima" name="ultima_falta" />
+          </div>
+          <button type="submit" class="boton-menu btn-submit-modal">Guardar cambios</button>
+        </form>
+      </div>
+    </div>
+
+    <form id="formEliminarFalta" action="/eliminar-registro" method="POST" style="display: none;">
+      <input type="hidden" name="origen" value="faltas" />
+      <input type="hidden" id="deleteFaltaNombre" name="nombre" />
+    </form>
+
     <div class="img-fondo-Ft">
       <img
         src="../static/img/guitarra.png"
@@ -187,9 +272,29 @@
     <script>
       (function () {
         const inputBuscar = document.getElementById("buscarFalta");
-        const filas = document.querySelectorAll(".fila-clickeable");
-        const modal = document.getElementById("modalHistorial");
-        const btnCerrar = document.getElementById("cerrarModalHistorial");
+        const filas = Array.from(document.querySelectorAll(".fila-clickeable"));
+        const modalHist = document.getElementById("modalHistorial");
+        const modalAdd = document.getElementById("modalAgregarFalta");
+        const modalEdit = document.getElementById("modalEditarFalta");
+
+        let filaSeleccionada = filas[0] || null;
+        function marcarSeleccion(fila) {
+          filas.forEach((f) => f.classList.remove("fila-seleccionada"));
+          if (fila) {
+            fila.classList.add("fila-seleccionada");
+            filaSeleccionada = fila;
+          }
+        }
+        if (filaSeleccionada) marcarSeleccion(filaSeleccionada);
+
+        function abrirOverlay(el) {
+          el.classList.add("activo");
+          el.setAttribute("aria-hidden", "false");
+        }
+        function cerrarOverlay(el) {
+          el.classList.remove("activo");
+          el.setAttribute("aria-hidden", "true");
+        }
 
         if (inputBuscar) {
           inputBuscar.addEventListener("input", () => {
@@ -202,16 +307,17 @@
         }
 
         function abrirHistorial(fila) {
+          marcarSeleccion(fila);
           const faltas = parseInt(fila.dataset.faltas || "0", 10);
           const enAlerta = faltas > 3;
 
           document.getElementById("historialCategoria").textContent = fila.dataset.categoria || "Control de Faltas";
           document.getElementById("historialNombre").textContent = fila.dataset.nombre || "Sin nombre";
           document.getElementById("historialEdad").textContent =
-            fila.dataset.edad && fila.dataset.edad !== "No registrada"
+            fila.dataset.edad && fila.dataset.edad !== ""
               ? `${fila.dataset.edad} años`
               : "No registrada";
-          document.getElementById("historialRolTitulo").textContent = fila.dataset.rolLabel || "Instrumento";
+          document.getElementById("historialRolTitulo").textContent = fila.dataset.rolLabel || "Área / Instrumento";
           document.getElementById("historialRol").textContent = fila.dataset.rol || "—";
           document.getElementById("historialFaltas").textContent = faltas;
           document.getElementById("historialAsistencias").textContent = fila.dataset.asistencias || "—";
@@ -224,13 +330,7 @@
             ? `En observación (${faltas} faltas este año)`
             : "Al día en asistencia";
 
-          modal.classList.add("activo");
-          modal.setAttribute("aria-hidden", "false");
-        }
-
-        function cerrarHistorial() {
-          modal.classList.remove("activo");
-          modal.setAttribute("aria-hidden", "true");
+          abrirOverlay(modalHist);
         }
 
         filas.forEach((fila) => {
@@ -243,13 +343,41 @@
           });
         });
 
-        btnCerrar.addEventListener("click", cerrarHistorial);
-        modal.addEventListener("click", (e) => {
-          if (e.target === modal) cerrarHistorial();
+        document.getElementById("btnAgregarFalta").addEventListener("click", () => abrirOverlay(modalAdd));
+        document.getElementById("cerrarAgregarFalta").addEventListener("click", () => cerrarOverlay(modalAdd));
+
+        document.getElementById("btnEditarFalta").addEventListener("click", () => {
+          if (!filaSeleccionada) return;
+          document.getElementById("editFaltaOriginal").value = filaSeleccionada.dataset.nombre || "";
+          document.getElementById("editFaltaNombre").value = filaSeleccionada.dataset.nombre || "";
+          document.getElementById("editFaltaRol").value = filaSeleccionada.dataset.rol || "";
+          document.getElementById("editFaltaTotal").value = filaSeleccionada.dataset.faltas || 0;
+          document.getElementById("editFaltaAsistencias").value = filaSeleccionada.dataset.asistencias || 0;
+          document.getElementById("editFaltaUltima").value = filaSeleccionada.dataset.ultimaFalta || "Sin registro";
+          abrirOverlay(modalEdit);
+        });
+        document.getElementById("cerrarEditarFalta").addEventListener("click", () => cerrarOverlay(modalEdit));
+
+        document.getElementById("btnEliminarFalta").addEventListener("click", () => {
+          if (!filaSeleccionada) return;
+          const nombre = filaSeleccionada.dataset.nombre;
+          if (confirm(`¿Dejar en 0 las faltas de "${nombre}" y quitarlo de la lista de faltas?`)) {
+            document.getElementById("deleteFaltaNombre").value = nombre;
+            document.getElementById("formEliminarFalta").submit();
+          }
+        });
+
+        document.getElementById("cerrarModalHistorial").addEventListener("click", () => cerrarOverlay(modalHist));
+        [modalHist, modalAdd, modalEdit].forEach((m) => {
+          m.addEventListener("click", (e) => {
+            if (e.target === m) cerrarOverlay(m);
+          });
         });
         document.addEventListener("keydown", (e) => {
-          if (e.key === "Escape" && modal.classList.contains("activo")) {
-            cerrarHistorial();
+          if (e.key === "Escape") {
+            [modalHist, modalAdd, modalEdit].forEach((m) => {
+              if (m.classList.contains("activo")) cerrarOverlay(m);
+            });
           }
         });
       })();

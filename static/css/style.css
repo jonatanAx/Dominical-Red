@@ -19,7 +19,6 @@ body {
 
 /* ==================== CRUZ DE FONDO (INDEX) ==================== */
 
-/* Contenedor centrado en medio de las dos tarjetas de Inicio */
 .img-fondo-index {
   position: fixed;
   top: 58%;
@@ -29,7 +28,6 @@ body {
   pointer-events: none;
 }
 
-/* Cruz blanca centrada entre las tarjetas */
 .img-index {
   width: 540px;
   height: auto;
@@ -40,7 +38,6 @@ body {
 
 /* ==================== TARJETAS DE INICIO ==================== */
 
-/* Contenedor principal de las tarjetas en Inicio, centradas y separadas horizontalmente */
 .contenedor-tarjetas {
   position: relative;
   z-index: 1;
@@ -50,7 +47,6 @@ body {
   margin-top: 60px;
 }
 
-/* Tarjeta gris redondeada de Inicio */
 .tarjeta {
   background-color: #d9d9d9;
   width: 300px;
@@ -75,7 +71,6 @@ body {
   border-bottom: 1px solid rgba(17, 18, 13, 0.14);
 }
 
-/* Título dentro de cada tarjeta */
 .tarjeta h3 {
   margin-bottom: 0;
   font-size: 20px;
@@ -93,12 +88,10 @@ body {
   border-radius: 999px;
 }
 
-/* Lista sin viñetas dentro de las tarjetas */
 .lista-nombres {
   list-style: none;
 }
 
-/* Separación vertical entre cada nombre de la lista */
 .lista-nombres li {
   font-size: 15px;
   font-weight: 500;
@@ -122,7 +115,6 @@ body {
   font-style: italic;
 }
 
-/* Enlace que envuelve la tarjeta completa y sube ligeramente al pasar el cursor */
 .enlace-tarjeta {
   display: block;
   text-decoration: none;
@@ -136,7 +128,6 @@ body {
 
 /* ==================== NAVBAR PRINCIPAL ==================== */
 
-/* Barra tipo burbuja con efecto cristal y bordes redondeados */
 .burbuja {
   position: relative;
   z-index: 20;
@@ -154,7 +145,6 @@ body {
   gap: 24px;
 }
 
-/* Tamaño del logo en el navbar principal */
 .img-logo {
   height: 68px;
   width: auto;
@@ -162,7 +152,6 @@ body {
   filter: brightness(0) invert(1);
 }
 
-/* Fila de botones del menú */
 .menu {
   display: flex;
   align-items: center;
@@ -174,21 +163,17 @@ body {
   justify-content: center;
 }
 
-/* Botón tipo píldora con degradado claro a gris */
 .boton-menu {
   text-decoration: none;
   color: #11120d;
   background: linear-gradient(90deg, #fffbf4 0%, #fffbf4 55%, #8a867e 100%);
-  padding: 16px 42px;
+  padding: 14px 30px;
   border-radius: 999px;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 500;
-  transition:
-    transform 0.2s ease,
-    opacity 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
-/* Pequeño levantamiento al pasar el ratón por el botón */
 .boton-menu:hover {
   transform: translateY(-2px);
   opacity: 0.95;
@@ -196,14 +181,12 @@ body {
 
 /* ==================== NAVBAR DE ASISTENCIA ==================== */
 
-/* Versión más angosta de la burbuja para la vista de Asistencia */
 .burbuja-asistencia {
   max-width: 780px;
   padding: 12px 32px;
   gap: 20px;
 }
 
-/* Invierte el orden visual para poner el menú primero y el logo después */
 .burbuja-asistencia .menu {
   order: 1;
   gap: 14px;
@@ -213,12 +196,10 @@ body {
   order: 2;
 }
 
-/* Logo más pequeño en esta vista */
 .burbuja-asistencia .img-logo {
   height: 54px;
 }
 
-/* Botón de flecha para regresar */
 .icono-volver {
   display: inline-flex;
   align-items: center;
@@ -234,7 +215,6 @@ body {
   transform: translateX(-3px);
 }
 
-/* Botones más compactos dentro de la burbuja de Asistencia */
 .burbuja-asistencia .boton-menu {
   padding: 10px 26px;
   font-size: 16px;
@@ -250,57 +230,107 @@ body {
   font-size: 15px;
 }
 
-/* ==================== PANEL Y BOTÓN (+) DE ASISTENCIA ==================== */
+/* ==================== PANEL Y TARJETAS DE ASISTENCIA ==================== */
 
-/* Centra el panel de Asistencia debajo del navbar */
 .area-asistencia {
   position: relative;
   z-index: 1;
-  max-width: 860px;
+  max-width: 1040px;
   margin: 36px auto 0;
+  padding-right: 96px;
+  padding-bottom: 60px;
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: flex-start;
 }
 
-/* Tarjeta grande gris donde se muestra la fecha y la lista */
+.area-asistencia-multiple {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 440px));
+  justify-content: center;
+  gap: 28px;
+  width: 100%;
+}
+
+/* Si solo hay una tarjeta en la cuadrícula, se centra con buen ancho */
+.area-asistencia-multiple > .tarjeta-sesion-asistencia:only-of-type {
+  max-width: 480px;
+  width: 100%;
+  justify-self: center;
+}
+
 .panel-asistencia {
   background-color: #dcdcdc;
   width: 100%;
-  max-width: 520px;
-  min-height: 410px;
-  padding: 28px 34px;
-  border-radius: 36px;
-  box-shadow: 0 14px 34px rgba(17, 18, 13, 0.14);
+  min-height: 360px;
+  padding: 26px 28px;
+  border-radius: 34px;
+  box-shadow: 0 14px 34px rgba(17, 18, 13, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* Encabezado superior de Asistencia con fecha y contador */
+.tarjeta-sesion-asistencia:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.24);
+}
+
 .encabezado-asistencia-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   padding-bottom: 14px;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
   border-bottom: 1px solid rgba(17, 18, 13, 0.14);
+  min-width: 0;
 }
 
-/* Texto de fecha arriba en el panel */
 .fecha-asistencia {
-  font-size: 17px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 700;
   color: #11120d;
   margin-bottom: 0;
+  line-height: 1.25;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* Área con scroll vertical si la lista de nombres es larga */
+.controles-tarjeta-asistencia {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.controles-tarjeta-asistencia .contador-tarjeta {
+  padding: 3px 8px;
+  font-size: 12px;
+}
+
+.controles-tarjeta-asistencia .btn-icono-M {
+  width: 34px;
+  height: 34px;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.form-eliminar-tarjeta {
+  display: inline-flex;
+  margin: 0;
+}
+
 .scroll-nombres {
-  max-height: 270px;
+  max-height: 250px;
   overflow-y: auto;
-  padding-right: 12px;
+  padding-right: 10px;
+  flex: 1;
 }
 
-/* Ancho de la barra de scroll en Chrome/Edge */
 .scroll-nombres::-webkit-scrollbar {
   width: 5px;
 }
@@ -309,7 +339,6 @@ body {
   background: transparent;
 }
 
-/* Color y redondeo del pulgar de la barra de scroll */
 .scroll-nombres::-webkit-scrollbar-thumb {
   background-color: rgba(17, 18, 13, 0.25);
   border-radius: 999px;
@@ -324,45 +353,48 @@ body {
 }
 
 .lista-asistencia li {
-  font-size: 17px;
+  font-size: 16px;
   color: #11120d;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
+}
+
+.lista-asistencia li:last-child {
+  margin-bottom: 0;
 }
 
 .item-asistencia {
   padding: 8px 12px;
   border-radius: 12px;
   font-weight: 500;
+  background-color: rgba(255, 255, 255, 0.35);
   transition: background-color 0.18s ease;
 }
 
 .item-asistencia:hover {
-  background-color: rgba(17, 18, 13, 0.045);
+  background-color: rgba(255, 255, 255, 0.65);
 }
 
 .lista-vacia-asistencia {
   text-align: center;
-  padding: 24px 12px;
+  padding: 28px 12px;
   font-size: 14px;
   opacity: 0.65;
   font-style: italic;
 }
 
-/* Botón circular flotante (+) fijado a la derecha de la pantalla */
 .btn-mas {
   position: fixed;
-  z-index: 10;
-  right: 52px;
-  top: 52%;
-  transform: translateY(-50%);
-  width: 68px;
-  height: 68px;
+  z-index: 25;
+  right: 36px;
+  bottom: 36px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   border: none;
   background-color: #e6e5e1;
   color: #11120d;
-  font-size: 28px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+  font-size: 26px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -371,22 +403,20 @@ body {
 }
 
 .btn-mas:hover {
-  transform: translateY(-50%) scale(1.06);
+  transform: scale(1.06);
   background-color: #f4f2ec;
 }
 
 .btn-mas:active {
-  transform: translateY(-50%) scale(0.96);
+  transform: scale(0.96);
 }
 
-/* Contenedor del ícono de lupa y el input de búsqueda */
 .buscador-menu {
   display: inline-flex;
   align-items: center;
   gap: 10px;
 }
 
-/* Input transparente sin borde para integrarse a la píldora */
 .input-buscar {
   border: none;
   outline: none;
@@ -538,7 +568,6 @@ body {
   font-style: italic;
 }
 
-/* Fila superior derecha con "Miembros Nuevos" y los botones circulares */
 .acciones-M {
   display: flex;
   justify-content: flex-end;
@@ -593,15 +622,12 @@ body {
   transform: scale(0.95);
 }
 
-/* ==================== MENÚ DESPLEGABLE DE PRIVILEGIOS ==================== */
-
-/* Tamaño un poco más compacto para que quepan los botones en fila */
-.burbuja .boton-menu {
-  padding: 14px 30px;
-  font-size: 18px;
+.btn-info-M {
+  font-weight: 700;
 }
 
-/* order: -1 coloca "Privilegios" a la izquierda dentro del flex .menu */
+/* ==================== MENÚ DESPLEGABLE DE PRIVILEGIOS ==================== */
+
 .dropdown-privilegios {
   position: relative;
   display: inline-flex;
@@ -609,7 +635,6 @@ body {
   order: -1;
 }
 
-/* Resetea estilos de <button> para que luzca igual que los enlaces .boton-menu */
 .btn-privilegios {
   border: none;
   font-family: inherit;
@@ -654,7 +679,6 @@ body {
   opacity: 0.95;
 }
 
-/* Muestra la lista al pasar el ratón o al tocar/enfocar en pantallas táctiles */
 .dropdown-privilegios:hover .lista-privilegios,
 .dropdown-privilegios:focus-within .lista-privilegios {
   display: flex;
@@ -662,7 +686,6 @@ body {
   gap: 6px;
 }
 
-/* Cada opción con estilo píldora ajustado al texto */
 .burbuja .lista-privilegios .item-privilegio {
   padding: 10px 24px;
   font-size: 16px;
@@ -705,7 +728,6 @@ body {
   opacity: 0.9;
 }
 
-/* Fila superior derecha con los botones circulares igual que en Miembros */
 .acciones-Mc {
   display: flex;
   justify-content: flex-end;
@@ -714,7 +736,6 @@ body {
   margin-bottom: 18px;
 }
 
-/* Encabezados y filas de músicos en 3 columnas */
 .encabezado-Mc,
 .fila-Mc {
   display: grid;
@@ -769,7 +790,6 @@ body {
   font-style: italic;
 }
 
-/* Puntito de actividad (verde al día, rojo con más de 3 faltas) */
 .punto-Mc {
   display: inline-block;
   width: 11px;
@@ -782,12 +802,16 @@ body {
   box-shadow: 0 0 0 3px rgba(22, 224, 0, 0.18);
 }
 
+.punto-Mc.amarillo {
+  background-color: #f5c400;
+  box-shadow: 0 0 0 3px rgba(245, 196, 0, 0.24);
+}
+
 .punto-Mc.rojo {
   background-color: #ff0000;
   box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.18);
 }
 
-/* Ajuste leve de altura para que la lista tenga buen espacio con los botones arriba */
 .panel-Mc .scroll-nombres {
   max-height: 250px;
 }
@@ -827,7 +851,6 @@ body {
   opacity: 0.9;
 }
 
-/* Fila superior derecha con los botones circulares igual que en Miembros */
 .acciones-Ft {
   display: flex;
   justify-content: flex-end;
@@ -850,7 +873,6 @@ body {
   transform: scale(0.95);
 }
 
-/* Encabezados y filas de faltas en 3 columnas */
 .encabezado-Ft,
 .fila-Ft {
   display: grid;
@@ -906,7 +928,6 @@ body {
   list-style: none;
 }
 
-/* Puntito de actividad (verde al día, rojo con más de 3 faltas) */
 .punto-Ft {
   display: inline-block;
   width: 11px;
@@ -919,17 +940,21 @@ body {
   box-shadow: 0 0 0 3px rgba(22, 224, 0, 0.18);
 }
 
+.punto-Ft.amarillo {
+  background-color: #f5c400;
+  box-shadow: 0 0 0 3px rgba(245, 196, 0, 0.24);
+}
+
 .punto-Ft.rojo {
   background-color: #ff0000;
   box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.18);
 }
 
-/* Ajuste leve de altura para que la lista tenga buen espacio con los botones arriba */
 .panel-Ft .scroll-nombres {
   max-height: 250px;
 }
 
-/* ==================== TARJETA DE HISTORIAL (MÚSICOS, MIEMBROS, FALTAS) ==================== */
+/* ==================== TARJETA DE HISTORIAL Y MODALES CRUD ==================== */
 
 .fila-clickeable {
   cursor: pointer;
@@ -938,6 +963,11 @@ body {
 .fila-clickeable:focus-visible {
   outline: 2px solid #A3080B;
   outline-offset: 2px;
+}
+
+.fila-seleccionada {
+  outline: 2px solid #A3080B;
+  background-color: rgba(163, 8, 11, 0.08) !important;
 }
 
 .modal-historial-overlay {
@@ -1036,6 +1066,11 @@ body {
   box-shadow: 0 0 0 3px rgba(22, 224, 0, 0.2);
 }
 
+.punto-estado-modal.amarillo {
+  background-color: #f5c400;
+  box-shadow: 0 0 0 3px rgba(245, 196, 0, 0.24);
+}
+
 .punto-estado-modal.rojo {
   background-color: #ff0000;
   box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.2);
@@ -1079,13 +1114,247 @@ body {
   opacity: 0.85;
 }
 
+/* Tarjeta / leyenda de colores dentro del modal */
+.leyenda-colores-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.leyenda-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background-color: #f4f2ed;
+  padding: 12px 14px;
+  border-radius: 16px;
+}
+
+.leyenda-puntos-dobles {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-top: 3px;
+  flex-shrink: 0;
+}
+
+.leyenda-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.leyenda-titulo {
+  font-size: 14px;
+  font-weight: 700;
+  color: #11120d;
+}
+
+.leyenda-desc {
+  font-size: 13px;
+  color: #3a3834;
+  line-height: 1.35;
+}
+
+/* Formularios dentro de modales */
+.form-modal-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.form-campo label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #444;
+}
+
+.form-campo input,
+.form-campo select {
+  border: 1px solid rgba(17, 18, 13, 0.22);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  background: #fff;
+  color: #11120d;
+}
+
+.form-campo input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #A3080B;
+  cursor: pointer;
+}
+
+.form-campo label:has(input[type="checkbox"]) {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.btn-submit-modal {
+  border: none;
+  cursor: pointer;
+  padding: 11px 20px;
+  font-size: 15px;
+  text-align: center;
+  margin-top: 4px;
+}
+
+/* Checklist de asistencia en modal */
+.checklist-miembros {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.fila-cheque {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(17, 18, 13, 0.04);
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s ease;
+}
+
+.fila-cheque:hover {
+  background: rgba(163, 8, 11, 0.08);
+}
+
+.fila-cheque input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #A3080B;
+  cursor: pointer;
+}
+
+.nombre-cheque {
+  font-size: 14px;
+  font-weight: 600;
+  color: #11120d;
+}
+
+.rol-cheque {
+  font-size: 12px;
+  color: #555;
+}
+
+.barra-rapida-cheques {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  margin-bottom: 6px;
+  gap: 8px;
+}
+
+.texto-contador-cheques {
+  font-weight: 600;
+  color: #444;
+}
+
+.grupo-botones-cheques {
+  display: flex;
+  gap: 6px;
+}
+
+.lista-vacia-modal {
+  font-size: 13px;
+  color: #666;
+}
+
+.btn-mini-accion {
+  border: 1px solid rgba(17, 18, 13, 0.2);
+  background: #fff;
+  color: #11120d;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-mini-accion:hover {
+  border-color: #A3080B;
+  color: #A3080B;
+}
+
+/* Indicadores de puntos en filas */
+.grupo-puntos-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.punto-actividad {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.punto-actividad.verde {
+  background-color: #16e000;
+  box-shadow: 0 0 0 3px rgba(22, 224, 0, 0.2);
+}
+
+.punto-actividad.amarillo {
+  background-color: #f5c400;
+  box-shadow: 0 0 0 3px rgba(245, 196, 0, 0.24);
+}
+
+.punto-actividad.rojo {
+  background-color: #ff0000;
+  box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.22);
+}
+
+.punto-nuevo {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #1e90ff;
+  box-shadow: 0 0 0 3px rgba(30, 144, 255, 0.22);
+  flex-shrink: 0;
+}
+
+.nombre-con-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Formularios ocultos para eliminar registros */
+#formEliminarMiembro,
+#formEliminarMusico,
+#formEliminarFalta,
+#formEliminarNuevo {
+  display: none;
+}
+
 /* ==================== RESPONSIVE (Móviles y tablets <= 850px) ==================== */
 @media (max-width: 850px) {
   .img-fondo-index {
     display: none;
   }
 
-  /* Apila logo y menú en columna dentro de las burbujas */
   .burbuja,
   .burbuja-asistencia,
   .burbuja-miembros {
@@ -1096,7 +1365,6 @@ body {
     gap: 16px;
   }
 
-  /* Devuelve el orden normal en móvil para que el logo quede arriba */
   .burbuja-asistencia .logo-container,
   .burbuja-asistencia .menu,
   .burbuja-miembros .logo-container,
@@ -1130,7 +1398,6 @@ body {
     width: 100%;
   }
 
-  /* Privilegios ocupa el ancho disponible en móvil */
   .dropdown-privilegios {
     flex: 1 1 auto;
     justify-content: center;
@@ -1148,7 +1415,6 @@ body {
     width: 100%;
   }
 
-  /* Tarjetas de Inicio apiladas verticalmente en móvil */
   .contenedor-tarjetas {
     flex-direction: column;
     align-items: center;
@@ -1167,23 +1433,23 @@ body {
     border-radius: 30px;
   }
 
-  /* Ajustes de espacio en la vista de Asistencia en móvil */
-  .area-asistencia {
+  .area-asistencia,
+  .area-asistencia-multiple {
     margin-top: 24px;
-    padding-bottom: 75px;
+    padding-right: 0;
+    padding-bottom: 96px;
+    grid-template-columns: 1fr;
   }
 
   .panel-asistencia {
     padding: 22px 20px;
-    min-height: 340px;
+    min-height: 320px;
+    border-radius: 28px;
   }
 
-  /* Mueve el botón (+) a la esquina inferior derecha en móvil */
   .btn-mas {
     right: 20px;
     bottom: 20px;
-    top: auto;
-    transform: none;
     width: 58px;
     height: 58px;
     font-size: 22px;
@@ -1193,7 +1459,6 @@ body {
     transform: scale(1.06);
   }
 
-  /* Ajustes de espacio en la vista de Miembros en móvil */
   .area-Miembros {
     margin-top: 24px;
   }
@@ -1222,7 +1487,6 @@ body {
     font-size: 16px;
   }
 
-  /* Ajustes de espacio en la vista de Músicos y Faltas en móvil */
   .area-Musico,
   .area-Faltas {
     margin-top: 24px;

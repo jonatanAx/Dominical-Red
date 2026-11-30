@@ -1,17 +1,345 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Miembros nuevos</title>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Miembros Nuevos</title>
 
-    <link rel="stylesheet" href="../static/css/style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="/static/css/style.css" />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     />
-</head>
-<body>
-    
-</body>
+  </head>
+  <body class="vista-miembros">
+    <header class="burbuja burbuja-miembros">
+      <div class="logo-container">
+        <a href="/index.html">
+          <img
+            src="/static/img/1-removebg-preview.png"
+            alt="Red Dominical"
+            class="img-logo-M"
+          />
+        </a>
+      </div>
+
+      <nav class="menu-M" aria-label="Navegación de miembros nuevos">
+        <a href="Miembros.html" class="icono-volver" aria-label="Regresar">
+          <i class="fa-sharp fa-regular fa-circle-left"></i>
+        </a>
+
+        <a href="#" class="boton-menu">Nuevos</a>
+        <a href="Miembros.html" class="boton-menu">Miembros</a>
+
+        <div class="boton-menu buscador-menu">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input
+            type="search"
+            id="buscarNuevo"
+            class="input-buscar"
+            placeholder="Buscar..."
+            aria-label="Buscar"
+          />
+        </div>
+      </nav>
+    </header>
+
+    <main class="area-Miembros">
+      <div class="panel-asistencia-M">
+        <div class="acciones-M">
+          <button type="button" id="btnEliminarNuevo" class="btn-icono-M" aria-label="Eliminar" title="Eliminar seleccionado">
+            <i class="fa-regular fa-trash-can"></i>
+          </button>
+          <button type="button" id="btnEditarNuevo" class="btn-icono-M" aria-label="Editar" title="Editar seleccionado">
+            <i class="fa-regular fa-pen-to-square"></i>
+          </button>
+          <button type="button" id="btnAgregarNuevo" class="btn-icono-M" aria-label="Agregar" title="Agregar miembro nuevo">
+            <i class="fa-solid fa-plus"></i>
+          </button>
+        </div>
+
+        <p class="fecha-asistencia-M">{{ fecha_actual }}</p>
+
+        <div class="scroll-nombres-M">
+          <ul class="lista-asistencia-M" id="listaNuevos">
+            {% for miembro in miembros_nuevos %}
+            <li
+              class="item-miembro-M fila-clickeable"
+              tabindex="0"
+              data-nombre="{{ miembro.nombre }}"
+              data-edad="{{ miembro.edad if miembro.edad is not none else '' }}"
+              data-categoria="Miembro Nuevo"
+              data-instrumento="{{ miembro.instrumento if miembro.es_musico else miembro.area }}"
+              data-faltas="{{ miembro.faltas }}"
+              data-asistencias="{{ miembro.asistencias }}"
+              data-ultima="{{ miembro.ultima_falta }}"
+            >
+              <span class="nombre-con-badge">
+                <span class="punto-nuevo" title="Miembro nuevo"></span>
+                <span>{{ miembro.nombre }}</span>
+              </span>
+              <span class="badge-faltas-M {% if miembro.faltas > 3 %}alerta{% endif %}">
+                {{ miembro.faltas }} faltas
+              </span>
+            </li>
+            {% else %}
+            <li class="lista-vacia-M">No hay miembros nuevos registrados aún.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </main>
+
+    <!-- MODAL HISTORIAL -->
+    <div class="modal-historial-overlay" id="modalHistorial" aria-hidden="true">
+      <div class="tarjeta-historial" role="dialog" aria-modal="true" aria-labelledby="histNombre">
+        <div class="historial-top">
+          <div>
+            <span class="historial-etiqueta" id="histCategoria">Miembro Nuevo</span>
+            <h3 id="histNombre">Nombre</h3>
+          </div>
+          <button type="button" class="btn-cerrar-historial" id="cerrarHistorial" aria-label="Cerrar historial">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="historial-estado" id="histEstado">
+          <span class="punto-estado-modal" id="histPunto"></span>
+          <span id="histTextoEstado">Estado</span>
+        </div>
+
+        <div class="historial-grid">
+          <div class="historial-dato">
+            <span class="dato-titulo">Área / Instr.</span>
+            <span class="dato-valor" id="histArea">-</span>
+          </div>
+          <div class="historial-dato">
+            <span class="dato-titulo">Total de faltas</span>
+            <span class="dato-valor" id="histFaltas">0</span>
+          </div>
+          <div class="historial-dato">
+            <span class="dato-titulo">Asistencias</span>
+            <span class="dato-valor" id="histAsistencias">0</span>
+          </div>
+          <div class="historial-dato">
+            <span class="dato-titulo">Última falta</span>
+            <span class="dato-valor" id="histUltima">-</span>
+          </div>
+        </div>
+
+        <p class="historial-pie" id="histNota"></p>
+      </div>
+    </div>
+
+    <!-- MODAL AGREGAR MIEMBRO NUEVO -->
+    <div class="modal-historial-overlay" id="modalAgregarNuevo" aria-hidden="true">
+      <div class="tarjeta-historial" role="dialog" aria-modal="true">
+        <div class="historial-top">
+          <div>
+            <span class="historial-etiqueta">Nuevo ingreso</span>
+            <h3>Agregar miembro nuevo</h3>
+          </div>
+          <button type="button" class="btn-cerrar-historial" id="cerrarAgregarNuevo" aria-label="Cerrar">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <form action="/agregar-registro" method="POST" class="form-modal-grid">
+          <input type="hidden" name="origen" value="miembros_nuevos" />
+          <div class="form-campo">
+            <label for="addNuevoNombre">Nombre completo</label>
+            <input type="text" id="addNuevoNombre" name="nombre" required placeholder="Ej. Sofía Hernández" />
+          </div>
+          <div class="form-campo">
+            <label for="addNuevoEdad">Edad</label>
+            <input type="number" id="addNuevoEdad" name="edad" min="1" max="110" placeholder="Ej. 19" />
+          </div>
+          <div class="form-campo">
+            <label for="addNuevoArea">Área</label>
+            <input type="text" id="addNuevoArea" name="area" value="Bienvenida" />
+          </div>
+          <button type="submit" class="boton-menu btn-submit-modal">Guardar miembro nuevo</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL EDITAR MIEMBRO NUEVO -->
+    <div class="modal-historial-overlay" id="modalEditarNuevo" aria-hidden="true">
+      <div class="tarjeta-historial" role="dialog" aria-modal="true">
+        <div class="historial-top">
+          <div>
+            <span class="historial-etiqueta">Actualizar registro</span>
+            <h3>Editar miembro nuevo</h3>
+          </div>
+          <button type="button" class="btn-cerrar-historial" id="cerrarEditarNuevo" aria-label="Cerrar">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <form action="/editar-registro" method="POST" class="form-modal-grid">
+          <input type="hidden" name="origen" value="miembros" />
+          <input type="hidden" id="editNuevoOriginal" name="nombre_original" />
+          <div class="form-campo">
+            <label for="editNuevoNombre">Nombre</label>
+            <input type="text" id="editNuevoNombre" name="nombre" required />
+          </div>
+          <div class="form-campo">
+            <label for="editNuevoRol">Área / Instrumento</label>
+            <input type="text" id="editNuevoRol" name="rol_o_area" />
+          </div>
+          <div class="form-campo">
+            <label for="editNuevoFaltas">Faltas</label>
+            <input type="number" id="editNuevoFaltas" name="faltas" min="0" />
+          </div>
+          <div class="form-campo">
+            <label for="editNuevoAsistencias">Asistencias</label>
+            <input type="number" id="editNuevoAsistencias" name="asistencias" min="0" />
+          </div>
+          <div class="form-campo">
+            <label for="editNuevoUltima">Última falta</label>
+            <input type="text" id="editNuevoUltima" name="ultima_falta" />
+          </div>
+          <button type="submit" class="boton-menu btn-submit-modal">Guardar cambios</button>
+        </form>
+      </div>
+    </div>
+
+    <form id="formEliminarNuevo" action="/eliminar-registro" method="POST" style="display: none;">
+      <input type="hidden" name="origen" value="miembros" />
+      <input type="hidden" id="deleteNuevoNombre" name="nombre" />
+    </form>
+
+    <script>
+      (function () {
+        const inputBuscar = document.getElementById("buscarNuevo");
+        const filas = Array.from(document.querySelectorAll("#listaNuevos .fila-clickeable"));
+        const modalHist = document.getElementById("modalHistorial");
+        const modalAdd = document.getElementById("modalAgregarNuevo");
+        const modalEdit = document.getElementById("modalEditarNuevo");
+
+        let filaSeleccionada = filas[0] || null;
+        function marcarSeleccion(fila) {
+          filas.forEach((f) => f.classList.remove("fila-seleccionada"));
+          if (fila) {
+            fila.classList.add("fila-seleccionada");
+            filaSeleccionada = fila;
+          }
+        }
+        if (filaSeleccionada) marcarSeleccion(filaSeleccionada);
+
+        function abrirOverlay(el) {
+          if (!el) return;
+          el.classList.add("activo");
+          el.setAttribute("aria-hidden", "false");
+        }
+        function cerrarOverlay(el) {
+          if (!el) return;
+          el.classList.remove("activo");
+          el.setAttribute("aria-hidden", "true");
+        }
+
+        if (inputBuscar) {
+          inputBuscar.addEventListener("input", () => {
+            const termino = inputBuscar.value.toLowerCase().trim();
+            filas.forEach((fila) => {
+              const texto = fila.textContent.toLowerCase();
+              fila.style.display = texto.includes(termino) ? "" : "none";
+            });
+          });
+        }
+
+        function abrirHistorial(fila) {
+          marcarSeleccion(fila);
+          const faltas = Number(fila.dataset.faltas || 0);
+          const alerta = faltas > 3;
+
+          document.getElementById("histCategoria").textContent = fila.dataset.categoria || "Miembro Nuevo";
+          document.getElementById("histNombre").textContent = fila.dataset.nombre || "";
+          document.getElementById("histArea").textContent = fila.dataset.instrumento || "-";
+          document.getElementById("histFaltas").textContent = faltas;
+          document.getElementById("histAsistencias").textContent = fila.dataset.asistencias || "0";
+          document.getElementById("histUltima").textContent = fila.dataset.ultima || "Sin registro";
+
+          const punto = document.getElementById("histPunto");
+          if (punto) punto.className = "punto-estado-modal " + (alerta ? "rojo" : "verde");
+          document.getElementById("histTextoEstado").textContent = alerta
+            ? "Alerta por acumulación de faltas"
+            : "Seguimiento regular";
+          document.getElementById("histNota").textContent = alerta
+            ? "Supera el límite de 3 faltas; requiere revisión."
+            : "Dentro del rango normal de asistencia.";
+
+          abrirOverlay(modalHist);
+        }
+
+        filas.forEach((fila) => {
+          fila.addEventListener("click", () => marcarSeleccion(fila));
+          fila.addEventListener("dblclick", () => abrirHistorial(fila));
+          fila.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              abrirHistorial(fila);
+            }
+          });
+        });
+
+        const btnAgregar = document.getElementById("btnAgregarNuevo");
+        const btnEditar = document.getElementById("btnEditarNuevo");
+        const btnEliminar = document.getElementById("btnEliminarNuevo");
+
+        if (btnAgregar) btnAgregar.addEventListener("click", () => abrirOverlay(modalAdd));
+        const cerrarAdd = document.getElementById("cerrarAgregarNuevo");
+        if (cerrarAdd) cerrarAdd.addEventListener("click", () => cerrarOverlay(modalAdd));
+
+        if (btnEditar) {
+          btnEditar.addEventListener("click", () => {
+            if (!filaSeleccionada) return;
+            document.getElementById("editNuevoOriginal").value = filaSeleccionada.dataset.nombre || "";
+            document.getElementById("editNuevoNombre").value = filaSeleccionada.dataset.nombre || "";
+            document.getElementById("editNuevoRol").value = filaSeleccionada.dataset.instrumento || "";
+            document.getElementById("editNuevoFaltas").value = filaSeleccionada.dataset.faltas || 0;
+            document.getElementById("editNuevoAsistencias").value = filaSeleccionada.dataset.asistencias || 0;
+            document.getElementById("editNuevoUltima").value = filaSeleccionada.dataset.ultima || "Sin registro";
+            abrirOverlay(modalEdit);
+          });
+        }
+        const cerrarEdit = document.getElementById("cerrarEditarNuevo");
+        if (cerrarEdit) cerrarEdit.addEventListener("click", () => cerrarOverlay(modalEdit));
+
+        if (btnEliminar) {
+          btnEliminar.addEventListener("click", () => {
+            if (!filaSeleccionada) return;
+            const nombre = filaSeleccionada.dataset.nombre;
+            if (nombre && confirm(`¿Eliminar a "${nombre}" de la base de datos?`)) {
+              document.getElementById("deleteNuevoNombre").value = nombre;
+              document.getElementById("formEliminarNuevo").submit();
+            }
+          });
+        }
+
+        const cerrarHist = document.getElementById("cerrarHistorial");
+        if (cerrarHist) cerrarHist.addEventListener("click", () => cerrarOverlay(modalHist));
+
+        [modalHist, modalAdd, modalEdit].forEach((m) => {
+          if (!m) return;
+          m.addEventListener("click", (e) => {
+            if (e.target === m) cerrarOverlay(m);
+          });
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            [modalHist, modalAdd, modalEdit].forEach((m) => {
+              if (m && m.classList.contains("activo")) cerrarOverlay(m);
+            });
+          }
+        });
+      })();
+    </script>
+  </body>
 </html>
