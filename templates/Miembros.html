@@ -108,6 +108,7 @@
               data-categoria="{{ 'Músico (Miembro)' if miembro.es_musico else 'Miembro' }}"
               data-area="{{ miembro.area or 'Servicio' }}"
               data-instrumento="{{ miembro.instrumento if miembro.es_musico else miembro.area }}"
+              data-es-musico="{{ 1 if miembro.es_musico else 0 }}"
               data-fecha-ingreso="{{ miembro.fecha_ingreso or '' }}"
               data-es-nuevo="{{ miembro.es_nuevo or 0 }}"
               data-faltas="{{ f }}"
@@ -268,6 +269,17 @@
           <span class="punto-estado-modal" id="histPunto"></span>
           <span id="histTextoEstado">Estado</span>
         </div>
+
+        <div
+          id="histPuntosPrivilegios"
+          style="
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+          "
+        ></div>
 
         <div class="historial-grid">
           <div class="historial-dato">
@@ -450,6 +462,62 @@
           return "verde";
         }
 
+        function renderizarPuntosHistorial(fila) {
+          const cont = document.getElementById("histPuntosPrivilegios");
+          if (!cont) return;
+          cont.innerHTML = "";
+
+          const faltas = Number(fila.dataset.faltas || 0);
+          const colorAct = obtenerColorPorFaltas(faltas);
+          const esNuevo = fila.dataset.esNuevo === "1";
+          const esMusicoFlag = fila.dataset.esMusico === "1";
+          const textoPrivilegios = [
+            fila.dataset.area || "",
+            fila.dataset.instrumento || "",
+            fila.dataset.categoria || "",
+          ]
+            .join(" ")
+            .toLowerCase()
+            .replace("ú", "u");
+
+          const puntos = [];
+
+          // Punto de actividad (verde / amarillo / rojo)
+          puntos.push({
+            clase: `punto-actividad ${colorAct}`,
+            titulo: `Actividad (${faltas} faltas)`,
+          });
+
+          // Punto de miembro nuevo (azul)
+          if (esNuevo) {
+            puntos.push({
+              clase: "punto-nuevo",
+              titulo: "Miembro nuevo",
+            });
+          }
+
+          // Puntos de rol / privilegios
+          if (textoPrivilegios.includes("pastor")) {
+            puntos.push({ clase: "punto-rol pastor", titulo: "Pastor" });
+          }
+          if (textoPrivilegios.includes("music") || esMusicoFlag) {
+            puntos.push({ clase: "punto-rol musicos", titulo: "Músicos" });
+          }
+          if (textoPrivilegios.includes("diacon")) {
+            puntos.push({ clase: "punto-rol diaconisas", titulo: "Diaconisas" });
+          }
+          if (textoPrivilegios.includes("maestr")) {
+            puntos.push({ clase: "punto-rol maestros", titulo: "Maestros" });
+          }
+
+          puntos.forEach((p) => {
+            const span = document.createElement("span");
+            span.className = p.clase;
+            span.title = p.titulo;
+            cont.appendChild(span);
+          });
+        }
+
         function abrirHistorial(fila) {
           marcarSeleccion(fila);
           const nombre = fila.dataset.nombre || "";
@@ -487,6 +555,7 @@
               "Dentro del rango normal de asistencia (0 a 2 inasistencias).";
           }
 
+          renderizarPuntosHistorial(fila);
           abrirOverlay(modalHist);
         }
 

@@ -99,8 +99,11 @@
               role="button"
               data-nombre="{{ musico.nombre }}"
               data-edad="{{ musico.edad if musico.edad is not none else '' }}"
+              data-area="{{ musico.area or '' }}"
               data-rol="{{ musico.instrumento }}"
               data-rol-label="Instrumento"
+              data-es-musico="1"
+              data-es-nuevo="{{ 1 if musico.es_nuevo else 0 }}"
               data-faltas="{{ musico.faltas if musico.faltas is defined else 0 }}"
               data-asistencias="{{ musico.asistencias if musico.asistencias is defined else 0 }}"
               data-ultima-falta="{{ musico.ultima_falta if musico.ultima_falta is defined else 'Sin registro' }}"
@@ -149,6 +152,17 @@
           <span class="punto-estado-modal" id="historialPunto"></span>
           <span id="historialEstadoTexto">Al día</span>
         </div>
+
+        <div
+          id="histPuntosPrivilegios"
+          style="
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+          "
+        ></div>
 
         <div class="historial-grid">
           <div class="historial-dato">
@@ -358,6 +372,67 @@
           });
         }
 
+        function obtenerColorPorFaltas(faltas) {
+          if (faltas > 4) return "rojo";
+          if (faltas >= 3) return "amarillo";
+          return "verde";
+        }
+
+        function renderizarPuntosHistorial(fila) {
+          const cont = document.getElementById("histPuntosPrivilegios");
+          if (!cont) return;
+          cont.innerHTML = "";
+
+          const faltas = parseInt(fila.dataset.faltas || "0", 10);
+          const colorAct = obtenerColorPorFaltas(faltas);
+          const esNuevo = fila.dataset.esNuevo === "1";
+          const esMusicoFlag = fila.dataset.esMusico === "1";
+          const textoPrivilegios = [
+            fila.dataset.area || "",
+            fila.dataset.rol || "",
+          ]
+            .join(" ")
+            .toLowerCase()
+            .replace("ú", "u");
+
+          const puntos = [];
+
+          // Punto de actividad (verde / amarillo / rojo)
+          puntos.push({
+            clase: `punto-actividad ${colorAct}`,
+            titulo: `Actividad (${faltas} faltas)`,
+          });
+
+          // Punto de miembro nuevo (azul)
+          if (esNuevo) {
+            puntos.push({
+              clase: "punto-nuevo",
+              titulo: "Miembro nuevo",
+            });
+          }
+
+          // Puntos de rol / privilegios
+          if (textoPrivilegios.includes("pastor")) {
+            puntos.push({ clase: "punto-rol pastor", titulo: "Pastor" });
+          }
+          if (textoPrivilegios.includes("music") || esMusicoFlag) {
+            puntos.push({ clase: "punto-rol musicos", titulo: "Músicos" });
+          }
+          if (textoPrivilegios.includes("diacon")) {
+            puntos.push({ clase: "punto-rol diaconisas", titulo: "Diaconisas" });
+          }
+          if (textoPrivilegios.includes("maestr")) {
+            puntos.push({ clase: "punto-rol maestros", titulo: "Maestros" });
+          }
+
+          puntos.forEach((p) => {
+            const span = document.createElement("span");
+            span.className = p.clase;
+            span.title = p.titulo;
+            cont.appendChild(span);
+          });
+        }
+
         function abrirHistorial(fila) {
           marcarSeleccion(fila);
           const faltas = parseInt(fila.dataset.faltas || "0", 10);
@@ -381,6 +456,7 @@
             ? `En observación (${faltas} faltas este año)`
             : "Al día en asistencia";
 
+          renderizarPuntosHistorial(fila);
           abrirOverlay(modalHist);
         }
 
