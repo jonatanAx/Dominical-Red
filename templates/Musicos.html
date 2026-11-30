@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Musicos</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
     <link rel="stylesheet" href="../static/css/style.css" />
     <link
       rel="stylesheet"
@@ -12,7 +19,7 @@
     />
   </head>
   <body class="lista-Musicos">
-    <div class="burbuja burbuja-asistencia">
+    <header class="burbuja burbuja-asistencia">
       <div class="logo-container">
         <a href="index.html">
           <img
@@ -23,37 +30,53 @@
         </a>
       </div>
 
-      <div class="menu">
+      <nav class="menu" aria-label="Navegación de músicos">
         <a href="index.html" class="icono-volver" aria-label="Regresar">
           <i class="fa-sharp fa-regular fa-circle-left"></i>
         </a>
 
-        <a href="Musicos.html" class="boton-menu">Musicos</a>
+        <a href="index.html" class="boton-menu">Musicos</a>
 
         <div class="boton-menu buscador-menu">
           <i class="fa-solid fa-magnifying-glass"></i>
           <input
             type="search"
+            id="buscarMusico"
             class="input-buscar"
             placeholder="Buscar..."
             aria-label="Buscar"
           />
         </div>
-      </div>
-    </div>
+      </nav>
+    </header>
 
-   <div class="area-Musico">
+    <main class="area-Musico">
       <div class="panel-asistencia panel-Mc">
         <div class="acciones-Mc">
-          <button type="button" class="btn-icono-M btn-icono-Mc" aria-label="Eliminar Musico">
+          <button
+            type="button"
+            class="btn-icono-M btn-icono-Mc"
+            aria-label="Eliminar Musico"
+            title="Eliminar"
+          >
             <i class="fa-regular fa-trash-can"></i>
           </button>
 
-          <button type="button" class="btn-icono-M btn-icono-Mc" aria-label="Editar Musico">
+          <button
+            type="button"
+            class="btn-icono-M btn-icono-Mc"
+            aria-label="Editar Musico"
+            title="Editar"
+          >
             <i class="fa-regular fa-pen-to-square"></i>
           </button>
 
-          <button type="button" class="btn-icono-M btn-icono-Mc" aria-label="Agregar Musico">
+          <button
+            type="button"
+            class="btn-icono-M btn-icono-Mc"
+            aria-label="Agregar Musico"
+            title="Agregar"
+          >
             <i class="fa-solid fa-plus"></i>
           </button>
         </div>
@@ -65,19 +88,89 @@
         </div>
 
         <div class="scroll-nombres">
-          <ul class="lista-asistencia lista-Mc">
+          <ul class="lista-asistencia lista-Mc" id="listaMusicos">
             {% for musico in musicos %}
-            <li class="fila-Mc">
-              <span>{{ musico.nombre }}</span>
+            <li
+              class="fila-Mc fila-clickeable"
+              tabindex="0"
+              role="button"
+              data-nombre="{{ musico.nombre }}"
+              data-edad="{{ musico.edad if musico.edad is defined else 'No registrada' }}"
+              data-rol="{{ musico.instrumento }}"
+              data-rol-label="Instrumento"
+              data-faltas="{{ musico.faltas if musico.faltas is defined else 0 }}"
+              data-asistencias="{{ musico.asistencias if musico.asistencias is defined else '—' }}"
+              data-ultima-falta="{{ musico.ultima_falta if musico.ultima_falta is defined else 'Sin registro' }}"
+            >
+              <span class="nombre-item">{{ musico.nombre }}</span>
               <span>{{ musico.instrumento }}</span>
               <span>
-                <span class="punto-Mc {{ 'rojo' if musico.faltas > 3 else 'verde' }}"></span>
+                <span
+                  class="punto-Mc {{ 'rojo' if musico.faltas > 3 else 'verde' }}"
+                  title="{{ musico.faltas }} faltas en el año"
+                ></span>
               </span>
             </li>
             {% else %}
-            <li>No hay músicos registrados aún.</li>
+            <li class="lista-vacia-Mc">No hay músicos registrados aún.</li>
             {% endfor %}
           </ul>
+        </div>
+      </div>
+    </main>
+
+    <!-- MODAL HISTORIAL DE PERSONA -->
+    <div class="modal-historial-overlay" id="modalHistorial" aria-hidden="true">
+      <div
+        class="tarjeta-historial"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="historialNombre"
+      >
+        <div class="historial-top">
+          <div>
+            <span class="historial-etiqueta" id="historialCategoria">Músico</span>
+            <h3 id="historialNombre">Nombre</h3>
+          </div>
+          <button
+            type="button"
+            class="btn-cerrar-historial"
+            id="cerrarModalHistorial"
+            aria-label="Cerrar historial"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="historial-estado" id="historialEstadoBadge">
+          <span class="punto-estado-modal" id="historialPunto"></span>
+          <span id="historialEstadoTexto">Al día</span>
+        </div>
+
+        <div class="historial-grid">
+          <div class="historial-dato">
+            <span class="dato-titulo">Edad</span>
+            <span class="dato-valor" id="historialEdad">—</span>
+          </div>
+
+          <div class="historial-dato">
+            <span class="dato-titulo" id="historialRolTitulo">Instrumento</span>
+            <span class="dato-valor" id="historialRol">—</span>
+          </div>
+
+          <div class="historial-dato">
+            <span class="dato-titulo">Faltas en el año</span>
+            <span class="dato-valor" id="historialFaltas">0</span>
+          </div>
+
+          <div class="historial-dato">
+            <span class="dato-titulo">Asistencias</span>
+            <span class="dato-valor" id="historialAsistencias">—</span>
+          </div>
+        </div>
+
+        <div class="historial-pie">
+          <span>Última falta: <strong id="historialUltimaFalta">Sin registro</strong></span>
         </div>
       </div>
     </div>
@@ -89,5 +182,77 @@
         alt="Notas Musicales"
       />
     </div>
+
+    <script>
+      (function () {
+        const inputBuscar = document.getElementById("buscarMusico");
+        const filas = document.querySelectorAll(".fila-clickeable");
+        const modal = document.getElementById("modalHistorial");
+        const btnCerrar = document.getElementById("cerrarModalHistorial");
+
+        // Filtro rápido por nombre o instrumento
+        if (inputBuscar) {
+          inputBuscar.addEventListener("input", () => {
+            const termino = inputBuscar.value.toLowerCase().trim();
+            filas.forEach((fila) => {
+              const texto = fila.textContent.toLowerCase();
+              fila.style.display = texto.includes(termino) ? "" : "none";
+            });
+          });
+        }
+
+        // Abrir tarjeta de historial al hacer clic o presionar Enter
+        function abrirHistorial(fila) {
+          const faltas = parseInt(fila.dataset.faltas || "0", 10);
+          const enAlerta = faltas > 3;
+
+          document.getElementById("historialNombre").textContent = fila.dataset.nombre || "Sin nombre";
+          document.getElementById("historialEdad").textContent =
+            fila.dataset.edad && fila.dataset.edad !== "No registrada"
+              ? `${fila.dataset.edad} años`
+              : "No registrada";
+          document.getElementById("historialRolTitulo").textContent = fila.dataset.rolLabel || "Instrumento";
+          document.getElementById("historialRol").textContent = fila.dataset.rol || "—";
+          document.getElementById("historialFaltas").textContent = faltas;
+          document.getElementById("historialAsistencias").textContent = fila.dataset.asistencias || "—";
+          document.getElementById("historialUltimaFalta").textContent = fila.dataset.ultimaFalta || "Sin registro";
+
+          const punto = document.getElementById("historialPunto");
+          const textoEstado = document.getElementById("historialEstadoTexto");
+          punto.className = "punto-estado-modal " + (enAlerta ? "rojo" : "verde");
+          textoEstado.textContent = enAlerta
+            ? `En observación (${faltas} faltas este año)`
+            : "Al día en asistencia";
+
+          modal.classList.add("activo");
+          modal.setAttribute("aria-hidden", "false");
+        }
+
+        function cerrarHistorial() {
+          modal.classList.remove("activo");
+          modal.setAttribute("aria-hidden", "true");
+        }
+
+        filas.forEach((fila) => {
+          fila.addEventListener("click", () => abrirHistorial(fila));
+          fila.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              abrirHistorial(fila);
+            }
+          });
+        });
+
+        btnCerrar.addEventListener("click", cerrarHistorial);
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) cerrarHistorial();
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && modal.classList.contains("activo")) {
+            cerrarHistorial();
+          }
+        });
+      })();
+    </script>
   </body>
 </html>
