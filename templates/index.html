@@ -22,7 +22,7 @@
     <!-- navbar -->
     <header class="burbuja">
       <div class="logo-container">
-        <a href="index.html">
+        <a href="/index.html">
           <img
             src="/static/img/1-removebg-preview.png"
             alt="Red Dominical"
@@ -32,8 +32,8 @@
       </div>
 
       <nav class="menu" aria-label="Navegación principal">
-        <a href="Miembros.html" class="boton-menu">Miembros</a>
-        <a href="Faltas.html" class="boton-menu">Faltas</a>
+        <a href="/Miembros.html" class="boton-menu">Miembros</a>
+        <a href="/Faltas.html" class="boton-menu">Faltas</a>
 
         <div class="dropdown-privilegios">
           <button
@@ -46,7 +46,7 @@
           </button>
 
           <div class="lista-privilegios">
-            <a href="Musicos.html" class="boton-menu item-privilegio">Musicos</a>
+            <a href="/Musicos.html" class="boton-menu item-privilegio">Musicos</a>
           </div>
         </div>
 
@@ -65,31 +65,36 @@
 
     <!-- CONTENEDOR TARJETAS -->
     <main class="contenedor-tarjetas">
-      <a href="Asistencia.html" class="enlace-tarjeta">
+      <a href="/Asistencia.html" class="enlace-tarjeta">
         <section class="tarjeta">
           <div class="tarjeta-encabezado">
-            <h3>Asistencia</h3>
+            <h3>
+              Asistencia{% if fecha_actual %} {{ fecha_actual }}{% endif %}
+            </h3>
             <span class="contador-tarjeta">{{ asistencias|length }}</span>
           </div>
           <ul class="lista-nombres">
-            {% for persona in asistencias %}
+            {% for persona in asistencias[:5] %}
             <li>{{ persona.nombre }}</li>
             {% else %}
             <li class="lista-vacia">Sin asistencias aún</li>
             {% endfor %}
+            {% if asistencias|length > 5 %}
+            <li class="puntos-suspensivos-preview">.......</li>
+            {% endif %}
           </ul>
         </section>
       </a>
 
-      <!-- CONTENEDOR INVITADOS / MIEMBROS -->
-      <a href="Miembros.html" class="enlace-tarjeta">
+      <!-- CONTENEDOR MIEMBROS -->
+      <a href="/Miembros.html" class="enlace-tarjeta">
         <section class="tarjeta">
           <div class="tarjeta-encabezado">
             <h3>Miembros</h3>
             <span class="contador-tarjeta">{{ miembros|length }}</span>
           </div>
           <ul class="lista-nombres">
-            {% for miembro in miembros %}
+            {% for miembro in miembros[:5] %}
               {% set f = miembro.faltas or 0 %}
               {% if f > 4 %}
                 {% set color_act = 'rojo' %}
@@ -98,6 +103,19 @@
               {% else %}
                 {% set color_act = 'verde' %}
               {% endif %}
+
+              {% set area_low = (miembro.area or '') | lower | replace('ú', 'u') %}
+              {% if 'pastor' in area_low %}
+                {% set rol_clase = 'pastor' %}
+              {% elif 'music' in area_low or miembro.es_musico %}
+                {% set rol_clase = 'musicos' %}
+              {% elif 'diacon' in area_low %}
+                {% set rol_clase = 'diaconisas' %}
+              {% elif 'maestr' in area_low %}
+                {% set rol_clase = 'maestros' %}
+              {% else %}
+                {% set rol_clase = '' %}
+              {% endif %}
             <li>
               <span class="nombre-con-badge">
                 <span class="grupo-puntos-estado">
@@ -105,6 +123,9 @@
                   <span class="punto-nuevo" title="Miembro nuevo"></span>
                   {% endif %}
                   <span class="punto-actividad {{ color_act }}" title="Estado por inasistencias"></span>
+                  {% if rol_clase %}
+                  <span class="punto-rol {{ rol_clase }}" title="Rol: {{ miembro.area }}"></span>
+                  {% endif %}
                 </span>
                 <span>{{ miembro.nombre }}</span>
               </span>
@@ -112,6 +133,9 @@
             {% else %}
             <li class="lista-vacia">Sin miembros aún</li>
             {% endfor %}
+            {% if miembros|length > 5 %}
+            <li class="puntos-suspensivos-preview">.......</li>
+            {% endif %}
           </ul>
         </section>
       </a>
@@ -177,9 +201,24 @@
               <span class="punto-actividad verde"></span>
             </div>
             <div class="leyenda-texto">
-              <span class="leyenda-titulo">Miembros nuevos (2 puntos)</span>
+              <span class="leyenda-titulo">Miembros nuevos</span>
               <span class="leyenda-desc">
-                Llevan el punto azul de miembro nuevo junto al punto que marca su actividad.
+                Punto azul de miembro nuevo junto al punto que marca su actividad.
+              </span>
+            </div>
+          </div>
+
+          <div class="leyenda-item">
+            <div class="leyenda-puntos-dobles">
+              <span class="punto-rol musicos"></span>
+              <span class="punto-rol pastor"></span>
+              <span class="punto-rol diaconisas"></span>
+              <span class="punto-rol maestros"></span>
+            </div>
+            <div class="leyenda-texto">
+              <span class="leyenda-titulo">Puntos de Rol</span>
+              <span class="leyenda-desc">
+                Músicos: vino · Pastor: amarillo · Diaconisas: rosa · Maestros: negro.
               </span>
             </div>
           </div>
@@ -189,7 +228,7 @@
 
     <div class="img-fondo-index">
       <img
-        src="../static/img/cruz22.png"
+        src="/static/img/cruz22.png"
         class="img-index"
         alt=""
       />

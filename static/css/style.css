@@ -1133,9 +1133,11 @@ body {
 
 .leyenda-puntos-dobles {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   padding-top: 3px;
+  max-width: 56px;
   flex-shrink: 0;
 }
 
@@ -1208,6 +1210,60 @@ body {
   font-size: 15px;
   text-align: center;
   margin-top: 4px;
+}
+
+/* Listado seleccionable de miembros para agregar músico */
+.lista-seleccion-miembros {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.opcion-miembro-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(17, 18, 13, 0.05);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.opcion-miembro-card:hover {
+  background: rgba(163, 8, 11, 0.08);
+}
+
+.opcion-miembro-card.seleccionada {
+  background: rgba(163, 8, 11, 0.14);
+  outline: 1.5px solid #A3080B;
+}
+
+.opcion-miembro-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.opcion-miembro-nombre {
+  font-size: 14px;
+  font-weight: 600;
+  color: #11120d;
+}
+
+.opcion-miembro-sub {
+  font-size: 12px;
+  color: #555;
+}
+
+.check-miembro-musico {
+  width: 18px;
+  height: 18px;
+  accent-color: #A3080B;
+  cursor: pointer;
 }
 
 /* Checklist de asistencia en modal */
@@ -1333,6 +1389,35 @@ body {
   background-color: #1e90ff;
   box-shadow: 0 0 0 3px rgba(30, 144, 255, 0.22);
   flex-shrink: 0;
+}
+
+/* Puntos de rol ministerial en Área */
+.punto-rol {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.punto-rol.pastor {
+  background-color: #f5c400;
+  box-shadow: 0 0 0 3px rgba(245, 196, 0, 0.24);
+}
+
+.punto-rol.musicos {
+  background-color: #7a0c1d;
+  box-shadow: 0 0 0 3px rgba(122, 12, 29, 0.24);
+}
+
+.punto-rol.diaconisas {
+  background-color: #ff69b4;
+  box-shadow: 0 0 0 3px rgba(255, 105, 180, 0.24);
+}
+
+.punto-rol.maestros {
+  background-color: #11120d;
+  box-shadow: 0 0 0 3px rgba(17, 18, 13, 0.22);
 }
 
 .nombre-con-badge {

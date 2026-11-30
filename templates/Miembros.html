@@ -21,7 +21,7 @@
   <body class="vista-miembros">
     <header class="burbuja burbuja-miembros">
       <div class="logo-container">
-        <a href="index.html">
+        <a href="/index.html">
           <img
             src="/static/img/1-removebg-preview.png"
             alt="Red Dominical"
@@ -31,12 +31,12 @@
       </div>
 
       <nav class="menu-M" aria-label="Navegación de miembros">
-        <a href="index.html" class="icono-volver" aria-label="Regresar">
+        <a href="/index.html" class="icono-volver" aria-label="Regresar">
           <i class="fa-sharp fa-regular fa-circle-left"></i>
         </a>
 
-        <a href="#" class="boton-menu">Miembros</a>
-        <a href="Asistencia.html" class="boton-menu">Asistencia</a>
+        <a href="/Miembros.html" class="boton-menu">Miembros</a>
+        <a href="/Asistencia.html" class="boton-menu">Asistencia</a>
 
         <div class="boton-menu buscador-menu">
           <i class="fa-solid fa-magnifying-glass"></i>
@@ -54,7 +54,9 @@
     <main class="area-Miembros">
       <div class="panel-asistencia-M">
         <div class="acciones-M">
-          <a href="Miembros-Nuevos.html" class="btn-nuevos-M">Miembros Nuevos</a>
+          <a href="/Miembros-Nuevos.html" class="btn-nuevos-M"
+            >Miembros Nuevos</a
+          >
           <button
             type="button"
             id="btnInfoColores"
@@ -82,37 +84,32 @@
           >
             <i class="fa-regular fa-pen-to-square"></i>
           </button>
-          <button
-            type="button"
-            id="btnAgregarMiembro"
-            class="btn-icono-M"
-            aria-label="Agregar"
-            title="Agregar miembro"
-          >
-            <i class="fa-solid fa-plus"></i>
-          </button>
         </div>
 
         <p class="fecha-asistencia-M">{{ fecha_actual }}</p>
 
         <div class="scroll-nombres-M">
           <ul class="lista-asistencia-M" id="listaMiembros">
-            {% for miembro in miembros %}
-              {% set f = miembro.faltas or 0 %}
-              {% if f > 4 %}
-                {% set color_act = 'rojo' %}
-              {% elif f >= 3 %}
-                {% set color_act = 'amarillo' %}
-              {% else %}
-                {% set color_act = 'verde' %}
-              {% endif %}
+            {% for miembro in miembros %} {% set f = miembro.faltas or 0 %} {%
+            if f > 4 %} {% set color_act = 'rojo' %} {% elif f >= 3 %} {% set
+            color_act = 'amarillo' %} {% else %} {% set color_act = 'verde' %}
+            {% endif %} {% set area_low = (miembro.area or '') | lower |
+            replace('ú', 'u') %} {% if 'pastor' in area_low %} {% set rol_clase
+            = 'pastor' %} {% elif 'music' in area_low or miembro.es_musico %} {%
+            set rol_clase = 'musicos' %} {% elif 'diacon' in area_low %} {% set
+            rol_clase = 'diaconisas' %} {% elif 'maestr' in area_low %} {% set
+            rol_clase = 'maestros' %} {% else %} {% set rol_clase = '' %} {%
+            endif %}
 
             <li
               class="item-miembro-M fila-clickeable"
               tabindex="0"
               data-nombre="{{ miembro.nombre }}"
               data-categoria="{{ 'Músico (Miembro)' if miembro.es_musico else 'Miembro' }}"
+              data-area="{{ miembro.area or 'Servicio' }}"
               data-instrumento="{{ miembro.instrumento if miembro.es_musico else miembro.area }}"
+              data-fecha-ingreso="{{ miembro.fecha_ingreso or '' }}"
+              data-es-nuevo="{{ miembro.es_nuevo or 0 }}"
               data-faltas="{{ f }}"
               data-asistencias="{{ miembro.asistencias }}"
               data-ultima="{{ miembro.ultima_falta }}"
@@ -122,7 +119,16 @@
                   {% if miembro.es_nuevo %}
                   <span class="punto-nuevo" title="Miembro nuevo"></span>
                   {% endif %}
-                  <span class="punto-actividad {{ color_act }}" title="Estado por inasistencias"></span>
+                  <span
+                    class="punto-actividad {{ color_act }}"
+                    title="Estado por inasistencias"
+                  ></span>
+                  {% if rol_clase %}
+                  <span
+                    class="punto-rol {{ rol_clase }}"
+                    title="Rol: {{ miembro.area }}"
+                  ></span>
+                  {% endif %}
                 </span>
                 <span>{{ miembro.nombre }}</span>
               </span>
@@ -139,7 +145,11 @@
     </main>
 
     <!-- TARJETA INFORMATIVA DE COLORES -->
-    <div class="modal-historial-overlay" id="modalInfoColores" aria-hidden="true">
+    <div
+      class="modal-historial-overlay"
+      id="modalInfoColores"
+      aria-hidden="true"
+    >
       <div
         class="tarjeta-historial"
         role="dialog"
@@ -168,7 +178,9 @@
             </div>
             <div class="leyenda-texto">
               <span class="leyenda-titulo">Verde</span>
-              <span class="leyenda-desc">Actividad normal (0 a 2 inasistencias).</span>
+              <span class="leyenda-desc"
+                >Actividad normal (0 a 2 inasistencias).</span
+              >
             </div>
           </div>
 
@@ -178,7 +190,9 @@
             </div>
             <div class="leyenda-texto">
               <span class="leyenda-titulo">Amarillo</span>
-              <span class="leyenda-desc">Inicia con 3 inasistencias y se mantiene hasta 4.</span>
+              <span class="leyenda-desc"
+                >Inicia con 3 inasistencias y se mantiene hasta 4.</span
+              >
             </div>
           </div>
 
@@ -188,7 +202,9 @@
             </div>
             <div class="leyenda-texto">
               <span class="leyenda-titulo">Rojo</span>
-              <span class="leyenda-desc">A partir de que pasa de 4 inasistencias (5 o más).</span>
+              <span class="leyenda-desc"
+                >A partir de que pasa de 4 inasistencias (5 o más).</span
+              >
             </div>
           </div>
 
@@ -198,9 +214,26 @@
               <span class="punto-actividad verde"></span>
             </div>
             <div class="leyenda-texto">
-              <span class="leyenda-titulo">Miembros nuevos (2 puntos)</span>
+              <span class="leyenda-titulo">Miembros nuevos</span>
               <span class="leyenda-desc">
-                Llevan el punto azul de miembro nuevo junto al punto que marca su actividad.
+                Punto azul de miembro nuevo junto al punto que marca su
+                actividad.
+              </span>
+            </div>
+          </div>
+
+          <div class="leyenda-item">
+            <div class="leyenda-puntos-dobles">
+              <span class="punto-rol musicos"></span>
+              <span class="punto-rol pastor"></span>
+              <span class="punto-rol diaconisas"></span>
+              <span class="punto-rol maestros"></span>
+            </div>
+            <div class="leyenda-texto">
+              <span class="leyenda-titulo">Puntos de Rol</span>
+              <span class="leyenda-desc">
+                Músicos: vino · Pastor: amarillo · Diaconisas: rosa · Maestros:
+                negro.
               </span>
             </div>
           </div>
@@ -210,7 +243,12 @@
 
     <!-- MODAL DE HISTORIAL -->
     <div class="modal-historial-overlay" id="modalHistorial" aria-hidden="true">
-      <div class="tarjeta-historial" role="dialog" aria-modal="true" aria-labelledby="histNombre">
+      <div
+        class="tarjeta-historial"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="histNombre"
+      >
         <div class="historial-top">
           <div>
             <span class="historial-etiqueta" id="histCategoria">Miembro</span>
@@ -254,56 +292,14 @@
       </div>
     </div>
 
-    <!-- MODAL AGREGAR MIEMBRO -->
-    <div class="modal-historial-overlay" id="modalAgregar" aria-hidden="true">
-      <div class="tarjeta-historial" role="dialog" aria-modal="true" aria-labelledby="tituloAgregar">
-        <div class="historial-top">
-          <div>
-            <span class="historial-etiqueta">Nuevo registro</span>
-            <h3 id="tituloAgregar">Agregar miembro</h3>
-          </div>
-          <button
-            type="button"
-            class="btn-cerrar-historial"
-            id="cerrarAgregar"
-            aria-label="Cerrar"
-          >
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-
-        <form action="/agregar-registro" method="POST" class="form-modal-grid">
-          <input type="hidden" name="origen" value="miembros" />
-          <div class="form-campo">
-            <label for="addNombre">Nombre completo</label>
-            <input type="text" id="addNombre" name="nombre" required placeholder="Ej. Ana Gómez" />
-          </div>
-          <div class="form-campo">
-            <label for="addEdad">Edad</label>
-            <input type="number" id="addEdad" name="edad" min="1" max="110" placeholder="Ej. 21" />
-          </div>
-          <div class="form-campo">
-            <label for="addArea">Área</label>
-            <input type="text" id="addArea" name="area" value="Servicio" />
-          </div>
-          <div class="form-campo">
-            <label>
-              <input type="checkbox" id="addEsMusico" name="es_musico" value="1" />
-              <span>Tiene privilegio de músico</span>
-            </label>
-          </div>
-          <div class="form-campo" id="campoInstrumentoAdd">
-            <label for="addInstrumento">Instrumento</label>
-            <input type="text" id="addInstrumento" name="instrumento" placeholder="Ej. Piano, Guitarra" />
-          </div>
-          <button type="submit" class="boton-menu btn-submit-modal">Guardar miembro</button>
-        </form>
-      </div>
-    </div>
-
     <!-- MODAL EDITAR MIEMBRO -->
     <div class="modal-historial-overlay" id="modalEditar" aria-hidden="true">
-      <div class="tarjeta-historial" role="dialog" aria-modal="true" aria-labelledby="tituloEditar">
+      <div
+        class="tarjeta-historial"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="tituloEditar"
+      >
         <div class="historial-top">
           <div>
             <span class="historial-etiqueta">Actualizar registro</span>
@@ -335,8 +331,40 @@
             <input type="text" id="editNombre" name="nombre" required />
           </div>
           <div class="form-campo">
-            <label for="editRol">Área / Instrumento</label>
+            <label for="editAreaRol">Área / Rol</label>
+            <select id="editAreaRol" name="area_rol">
+              <option value="Servicio">Servicio</option>
+              <option value="Músicos">Músicos</option>
+              <option value="Pastor">Pastor</option>
+              <option value="Diaconisas">Diaconisas</option>
+              <option value="Maestros">Maestros</option>
+            </select>
+          </div>
+          <div class="form-campo">
+            <label for="editRol">Instrumento (si es músico)</label>
             <input type="text" id="editRol" name="rol_o_area" />
+          </div>
+          <div class="form-campo">
+            <label for="editFechaIngreso">Fecha de ingreso (DD/MM/AAAA)</label>
+            <input
+              type="text"
+              id="editFechaIngreso"
+              name="fecha_ingreso"
+              placeholder="Ej. 01/10/2024"
+            />
+          </div>
+          <div class="form-campo">
+            <label>
+              <input
+                type="checkbox"
+                id="editMasDeUnAno"
+                name="mas_de_un_ano"
+                value="1"
+              />
+              <span
+                >Ya cumplió 1 año o más asistiendo (quitar marca de nuevo)</span
+              >
+            </label>
           </div>
           <div class="form-campo">
             <label for="editFaltas">Faltas</label>
@@ -344,13 +372,20 @@
           </div>
           <div class="form-campo">
             <label for="editAsistencias">Asistencias</label>
-            <input type="number" id="editAsistencias" name="asistencias" min="0" />
+            <input
+              type="number"
+              id="editAsistencias"
+              name="asistencias"
+              min="0"
+            />
           </div>
           <div class="form-campo">
             <label for="editUltima">Última falta</label>
             <input type="text" id="editUltima" name="ultima_falta" />
           </div>
-          <button type="submit" class="boton-menu btn-submit-modal">Guardar cambios</button>
+          <button type="submit" class="boton-menu btn-submit-modal">
+            Guardar cambios
+          </button>
         </form>
       </div>
     </div>
@@ -364,13 +399,13 @@
     <script>
       (function () {
         const inputBuscar = document.getElementById("buscarMiembro");
-        const filas = Array.from(document.querySelectorAll("#listaMiembros .fila-clickeable"));
+        const filas = Array.from(
+          document.querySelectorAll("#listaMiembros .fila-clickeable"),
+        );
         const modalHist = document.getElementById("modalHistorial");
-        const modalAdd = document.getElementById("modalAgregar");
         const modalEdit = document.getElementById("modalEditar");
         const modalInfo = document.getElementById("modalInfoColores");
 
-        const btnAgregar = document.getElementById("btnAgregarMiembro");
         const btnEditar = document.getElementById("btnEditarMiembro");
         const btnEliminar = document.getElementById("btnEliminarMiembro");
         const btnInfo = document.getElementById("btnInfoColores");
@@ -436,15 +471,18 @@
           if (punto) punto.className = "punto-estado-modal " + color;
 
           if (color === "rojo") {
-            document.getElementById("histTextoEstado").textContent = "Estado crítico por inasistencias";
+            document.getElementById("histTextoEstado").textContent =
+              "Estado crítico por inasistencias";
             document.getElementById("histNota").textContent =
               "Supera las 4 inasistencias (5 o más); requiere seguimiento inmediato.";
           } else if (color === "amarillo") {
-            document.getElementById("histTextoEstado").textContent = "Preventivo por inasistencias";
+            document.getElementById("histTextoEstado").textContent =
+              "Preventivo por inasistencias";
             document.getElementById("histNota").textContent =
               "Se encuentra entre 3 y 4 inasistencias; vigilar próximas sesiones.";
           } else {
-            document.getElementById("histTextoEstado").textContent = "Seguimiento regular";
+            document.getElementById("histTextoEstado").textContent =
+              "Seguimiento regular";
             document.getElementById("histNota").textContent =
               "Dentro del rango normal de asistencia (0 a 2 inasistencias).";
           }
@@ -463,43 +501,59 @@
           });
         });
 
-        const addEsMusico = document.getElementById("addEsMusico");
-        const campoInstAdd = document.getElementById("campoInstrumentoAdd");
-        if (addEsMusico && campoInstAdd) {
-          campoInstAdd.style.display = addEsMusico.checked ? "flex" : "none";
-          addEsMusico.addEventListener("change", () => {
-            campoInstAdd.style.display = addEsMusico.checked ? "flex" : "none";
-          });
-        }
-
-        if (btnAgregar) {
-          btnAgregar.addEventListener("click", () => abrirOverlay(modalAdd));
-        }
-
         if (btnInfo) {
           btnInfo.addEventListener("click", () => abrirOverlay(modalInfo));
         }
 
         const editSelector = document.getElementById("editSelector");
+        const editAreaSelect = document.getElementById("editAreaRol");
         function cargarDatosEditarPorNombre(nombreBuscado) {
-          const encontrada = filas.find((f) => f.dataset.nombre === nombreBuscado) || filaSeleccionada;
+          const encontrada =
+            filas.find((f) => f.dataset.nombre === nombreBuscado) ||
+            filaSeleccionada;
           if (!encontrada) return;
-          document.getElementById("editNombreOriginal").value = encontrada.dataset.nombre || "";
-          document.getElementById("editNombre").value = encontrada.dataset.nombre || "";
-          document.getElementById("editRol").value = encontrada.dataset.instrumento || "";
-          document.getElementById("editFaltas").value = encontrada.dataset.faltas || 0;
-          document.getElementById("editAsistencias").value = encontrada.dataset.asistencias || 0;
-          document.getElementById("editUltima").value = encontrada.dataset.ultima || "Sin registro";
-          if (editSelector) editSelector.value = encontrada.dataset.nombre || "";
+          document.getElementById("editNombreOriginal").value =
+            encontrada.dataset.nombre || "";
+          document.getElementById("editNombre").value =
+            encontrada.dataset.nombre || "";
+          if (editAreaSelect) {
+            const areaVal = encontrada.dataset.area || "Servicio";
+            const optExiste = Array.from(editAreaSelect.options).some(
+              (o) => o.value.toLowerCase() === areaVal.toLowerCase(),
+            );
+            editAreaSelect.value = optExiste
+              ? Array.from(editAreaSelect.options).find(
+                  (o) => o.value.toLowerCase() === areaVal.toLowerCase(),
+                ).value
+              : "Servicio";
+          }
+          document.getElementById("editRol").value =
+            encontrada.dataset.instrumento || "";
+          document.getElementById("editFechaIngreso").value =
+            encontrada.dataset.fechaIngreso || "";
+          const chkAno = document.getElementById("editMasDeUnAno");
+          if (chkAno) chkAno.checked = encontrada.dataset.esNuevo === "0";
+          document.getElementById("editFaltas").value =
+            encontrada.dataset.faltas || 0;
+          document.getElementById("editAsistencias").value =
+            encontrada.dataset.asistencias || 0;
+          document.getElementById("editUltima").value =
+            encontrada.dataset.ultima || "Sin registro";
+          if (editSelector)
+            editSelector.value = encontrada.dataset.nombre || "";
         }
 
         if (editSelector) {
-          editSelector.addEventListener("change", () => cargarDatosEditarPorNombre(editSelector.value));
+          editSelector.addEventListener("change", () =>
+            cargarDatosEditarPorNombre(editSelector.value),
+          );
         }
 
         if (btnEditar) {
           btnEditar.addEventListener("click", () => {
-            cargarDatosEditarPorNombre(filaSeleccionada ? filaSeleccionada.dataset.nombre : "");
+            cargarDatosEditarPorNombre(
+              filaSeleccionada ? filaSeleccionada.dataset.nombre : "",
+            );
             abrirOverlay(modalEdit);
           });
         }
@@ -510,24 +564,34 @@
             const nombre = filaSeleccionada.dataset.nombre;
             const formEliminar = document.getElementById("formEliminarMiembro");
             const inputEliminar = document.getElementById("deleteNombre");
-            if (nombre && formEliminar && inputEliminar && confirm(`¿Eliminar a "${nombre}" de la base de datos?`)) {
+            if (
+              nombre &&
+              formEliminar &&
+              inputEliminar &&
+              confirm(`¿Eliminar a "${nombre}" de la base de datos?`)
+            ) {
               inputEliminar.value = nombre;
               formEliminar.submit();
             }
           });
         }
 
-        const cerrarAgregar = document.getElementById("cerrarAgregar");
         const cerrarEditar = document.getElementById("cerrarEditar");
         const cerrarHistorial = document.getElementById("cerrarHistorial");
         const cerrarInfo = document.getElementById("cerrarInfoColores");
 
-        if (cerrarAgregar) cerrarAgregar.addEventListener("click", () => cerrarOverlay(modalAdd));
-        if (cerrarEditar) cerrarEditar.addEventListener("click", () => cerrarOverlay(modalEdit));
-        if (cerrarHistorial) cerrarHistorial.addEventListener("click", () => cerrarOverlay(modalHist));
-        if (cerrarInfo) cerrarInfo.addEventListener("click", () => cerrarOverlay(modalInfo));
+        if (cerrarEditar)
+          cerrarEditar.addEventListener("click", () =>
+            cerrarOverlay(modalEdit),
+          );
+        if (cerrarHistorial)
+          cerrarHistorial.addEventListener("click", () =>
+            cerrarOverlay(modalHist),
+          );
+        if (cerrarInfo)
+          cerrarInfo.addEventListener("click", () => cerrarOverlay(modalInfo));
 
-        [modalHist, modalAdd, modalEdit, modalInfo].forEach((m) => {
+        [modalHist, modalEdit, modalInfo].forEach((m) => {
           if (!m) return;
           m.addEventListener("click", (e) => {
             if (e.target === m) cerrarOverlay(m);
@@ -536,7 +600,7 @@
 
         document.addEventListener("keydown", (e) => {
           if (e.key === "Escape") {
-            [modalHist, modalAdd, modalEdit, modalInfo].forEach((m) => {
+            [modalHist, modalEdit, modalInfo].forEach((m) => {
               if (m && m.classList.contains("activo")) cerrarOverlay(m);
             });
           }

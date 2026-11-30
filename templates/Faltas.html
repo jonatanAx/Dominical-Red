@@ -12,19 +12,18 @@
       rel="stylesheet"
     />
 
-    <link rel="stylesheet" href="../static/css/style.css" />
+    <link rel="stylesheet" href="/static/css/style.css" />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     />
-    
 </head>
 <body class="lista-Faltas">
     <header class="burbuja burbuja-asistencia">
       <div class="logo-container">
-        <a href="index.html">
+        <a href="/index.html">
           <img
-            src="../static/img/1-removebg-preview.png"
+            src="/static/img/1-removebg-preview.png"
             alt="Red Dominical"
             class="img-logo"
           />
@@ -32,11 +31,11 @@
       </div>
 
       <nav class="menu" aria-label="Navegación de faltas">
-        <a href="index.html" class="icono-volver" aria-label="Regresar">
+        <a href="/index.html" class="icono-volver" aria-label="Regresar">
           <i class="fa-sharp fa-regular fa-circle-left"></i>
         </a>
 
-        <a href="#" class="boton-menu">Faltas</a>
+        <a href="/Faltas.html" class="boton-menu">Faltas</a>
 
         <div class="boton-menu buscador-menu">
           <i class="fa-solid fa-magnifying-glass"></i>
@@ -94,6 +93,14 @@
         <div class="scroll-nombres">
           <ul class="lista-asistencia lista-Ft" id="listaFaltas">
             {% for persona in personas_faltas %}
+            {% set f = persona.faltas or 0 %}
+            {% if f > 4 %}
+              {% set color_ft = 'rojo' %}
+            {% elif f >= 3 %}
+              {% set color_ft = 'amarillo' %}
+            {% else %}
+              {% set color_ft = 'verde' %}
+            {% endif %}
             <li
               class="fila-Ft fila-clickeable"
               tabindex="0"
@@ -103,7 +110,7 @@
               data-edad="{{ persona.edad if persona.edad is not none else '' }}"
               data-rol="{{ persona.instrumento }}"
               data-rol-label="{{ 'Instrumento' if persona.categoria == 'Músico' else 'Área' }}"
-              data-faltas="{{ persona.faltas }}"
+              data-faltas="{{ f }}"
               data-asistencias="{{ persona.asistencias }}"
               data-ultima-falta="{{ persona.ultima_falta }}"
             >
@@ -111,10 +118,10 @@
               <span>{{ persona.instrumento }}</span>
               <span>
                 <span
-                  class="punto-Ft {{ 'rojo' if persona.faltas > 3 else 'verde' }}"
-                  title="{{ persona.faltas }} faltas en el año"
+                  class="punto-Ft {{ color_ft }}"
+                  title="{{ f }} faltas en el año"
                 ></span>
-                <small style="margin-left: 6px; font-weight: 600;">{{ persona.faltas }}</small>
+                <small style="margin-left: 6px; font-weight: 600;">{{ f }}</small>
               </span>
             </li>
             {% else %}
@@ -263,7 +270,7 @@
 
     <div class="img-fondo-Ft">
       <img
-        src="../static/img/guitarra.png"
+        src="/static/img/guitarra.png"
         class="img-Ft"
         alt="Notas Musicales"
       />
@@ -306,10 +313,16 @@
           });
         }
 
+        function obtenerColorPorFaltas(faltas) {
+          if (faltas > 4) return "rojo";
+          if (faltas >= 3) return "amarillo";
+          return "verde";
+        }
+
         function abrirHistorial(fila) {
           marcarSeleccion(fila);
           const faltas = parseInt(fila.dataset.faltas || "0", 10);
-          const enAlerta = faltas > 3;
+          const color = obtenerColorPorFaltas(faltas);
 
           document.getElementById("historialCategoria").textContent = fila.dataset.categoria || "Control de Faltas";
           document.getElementById("historialNombre").textContent = fila.dataset.nombre || "Sin nombre";
@@ -325,16 +338,21 @@
 
           const punto = document.getElementById("historialPunto");
           const textoEstado = document.getElementById("historialEstadoTexto");
-          punto.className = "punto-estado-modal " + (enAlerta ? "rojo" : "verde");
-          textoEstado.textContent = enAlerta
-            ? `En observación (${faltas} faltas este año)`
-            : "Al día en asistencia";
+          punto.className = "punto-estado-modal " + color;
+          if (color === "rojo") {
+            textoEstado.textContent = `Estado crítico (${faltas} faltas este año)`;
+          } else if (color === "amarillo") {
+            textoEstado.textContent = `Preventivo (${faltas} faltas este año)`;
+          } else {
+            textoEstado.textContent = "Seguimiento regular";
+          }
 
           abrirOverlay(modalHist);
         }
 
         filas.forEach((fila) => {
-          fila.addEventListener("click", () => abrirHistorial(fila));
+          fila.addEventListener("click", () => marcarSeleccion(fila));
+          fila.addEventListener("dblclick", () => abrirHistorial(fila));
           fila.addEventListener("keydown", (e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();

@@ -31,11 +31,11 @@
       </div>
 
       <nav class="menu" aria-label="Navegación de asistencia">
-        <a href="index.html" class="icono-volver" aria-label="Regresar">
+        <a href="/index.html" class="icono-volver" aria-label="Regresar">
           <i class="fa-sharp fa-regular fa-circle-left"></i>
         </a>
 
-        <a href="Asistencia.html" class="boton-menu">Asistencia</a>
+        <a href="/Asistencia.html" class="boton-menu">Asistencia</a>
 
         <div class="boton-menu buscador-menu">
           <i class="fa-solid fa-magnifying-glass"></i>
@@ -156,7 +156,7 @@
           </button>
         </div>
 
-        <form action="/tomar-asistencia" method="POST" class="form-modal-grid">
+        <form action="/tomar-asistencia" method="POST" class="form-modal-grid" id="formTomarAsistencia">
           <div class="form-campo">
             <label for="fechaNuevaAsistencia">Fecha / etiqueta de la tarjeta</label>
             <input
@@ -211,6 +211,7 @@
         const inputBuscar = document.getElementById("buscarAsistencia");
         const tarjetas = Array.from(document.querySelectorAll(".tarjeta-sesion-asistencia"));
         const modal = document.getElementById("modalTomarAsistencia");
+        const formAsistencia = document.getElementById("formTomarAsistencia");
         const botonesAbrir = [
           document.getElementById("btnFlotanteAsistencia"),
           ...Array.from(document.querySelectorAll(".btn-abrir-modal-asistencia")),
@@ -246,6 +247,16 @@
           });
         }
 
+        if (formAsistencia) {
+          formAsistencia.addEventListener("submit", (e) => {
+            const marcados = checkboxes.filter((c) => c.checked).length;
+            if (marcados === 0) {
+              e.preventDefault();
+              alert("Selecciona al menos una persona para registrar la asistencia.");
+            }
+          });
+        }
+
         if (inputBuscar) {
           inputBuscar.addEventListener("input", () => {
             const termino = inputBuscar.value.toLowerCase().trim();
@@ -263,7 +274,12 @@
                 if (match) coincidencias++;
               });
               const fechaMatch = (tarjeta.dataset.fecha || "").toLowerCase().includes(termino);
-              tarjeta.style.display = coincidencias > 0 || fechaMatch ? "" : "none";
+              if (fechaMatch && coincidencias === 0) {
+                items.forEach((item) => (item.style.display = ""));
+                tarjeta.style.display = "";
+              } else {
+                tarjeta.style.display = coincidencias > 0 || fechaMatch ? "" : "none";
+              }
             });
           });
         }

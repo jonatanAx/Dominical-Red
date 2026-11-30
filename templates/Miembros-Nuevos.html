@@ -31,12 +31,12 @@
       </div>
 
       <nav class="menu-M" aria-label="Navegación de miembros nuevos">
-        <a href="Miembros.html" class="icono-volver" aria-label="Regresar">
+        <a href="/Miembros.html" class="icono-volver" aria-label="Regresar">
           <i class="fa-sharp fa-regular fa-circle-left"></i>
         </a>
 
-        <a href="#" class="boton-menu">Nuevos</a>
-        <a href="Miembros.html" class="boton-menu">Miembros</a>
+        <a href="/Miembros-Nuevos.html" class="boton-menu">Nuevos</a>
+        <a href="/Miembros.html" class="boton-menu">Miembros</a>
 
         <div class="boton-menu buscador-menu">
           <i class="fa-solid fa-magnifying-glass"></i>
@@ -70,6 +70,7 @@
         <div class="scroll-nombres-M">
           <ul class="lista-asistencia-M" id="listaNuevos">
             {% for miembro in miembros_nuevos %}
+            {% set f = miembro.faltas or 0 %}
             <li
               class="item-miembro-M fila-clickeable"
               tabindex="0"
@@ -77,7 +78,8 @@
               data-edad="{{ miembro.edad if miembro.edad is not none else '' }}"
               data-categoria="Miembro Nuevo"
               data-instrumento="{{ miembro.instrumento if miembro.es_musico else miembro.area }}"
-              data-faltas="{{ miembro.faltas }}"
+              data-es-nuevo="{{ miembro.es_nuevo if miembro.es_nuevo is defined else 1 }}"
+              data-faltas="{{ f }}"
               data-asistencias="{{ miembro.asistencias }}"
               data-ultima="{{ miembro.ultima_falta }}"
             >
@@ -85,8 +87,8 @@
                 <span class="punto-nuevo" title="Miembro nuevo"></span>
                 <span>{{ miembro.nombre }}</span>
               </span>
-              <span class="badge-faltas-M {% if miembro.faltas > 3 %}alerta{% endif %}">
-                {{ miembro.faltas }} faltas
+              <span class="badge-faltas-M {% if f > 4 %}alerta{% endif %}">
+                {{ f }} faltas
               </span>
             </li>
             {% else %}
@@ -182,7 +184,7 @@
           </button>
         </div>
         <form action="/editar-registro" method="POST" class="form-modal-grid">
-          <input type="hidden" name="origen" value="miembros" />
+          <input type="hidden" name="origen" value="miembros_nuevos" />
           <input type="hidden" id="editNuevoOriginal" name="nombre_original" />
           <div class="form-campo">
             <label for="editNuevoNombre">Nombre</label>
@@ -191,6 +193,12 @@
           <div class="form-campo">
             <label for="editNuevoRol">Área / Instrumento</label>
             <input type="text" id="editNuevoRol" name="rol_o_area" />
+          </div>
+          <div class="form-campo">
+            <label>
+              <input type="checkbox" id="editNuevoCumplioAno" name="mas_de_un_ano" value="1" />
+              <span>Ya cumplió 1 año o más de actividad (quitar marca de nuevo)</span>
+            </label>
           </div>
           <div class="form-campo">
             <label for="editNuevoFaltas">Faltas</label>
@@ -210,7 +218,7 @@
     </div>
 
     <form id="formEliminarNuevo" action="/eliminar-registro" method="POST" style="display: none;">
-      <input type="hidden" name="origen" value="miembros" />
+      <input type="hidden" name="origen" value="miembros_nuevos" />
       <input type="hidden" id="deleteNuevoNombre" name="nombre" />
     </form>
 
@@ -253,10 +261,16 @@
           });
         }
 
+        function obtenerColorPorFaltas(faltas) {
+          if (faltas > 4) return "rojo";
+          if (faltas >= 3) return "amarillo";
+          return "verde";
+        }
+
         function abrirHistorial(fila) {
           marcarSeleccion(fila);
           const faltas = Number(fila.dataset.faltas || 0);
-          const alerta = faltas > 3;
+          const color = obtenerColorPorFaltas(faltas);
 
           document.getElementById("histCategoria").textContent = fila.dataset.categoria || "Miembro Nuevo";
           document.getElementById("histNombre").textContent = fila.dataset.nombre || "";
@@ -266,13 +280,21 @@
           document.getElementById("histUltima").textContent = fila.dataset.ultima || "Sin registro";
 
           const punto = document.getElementById("histPunto");
-          if (punto) punto.className = "punto-estado-modal " + (alerta ? "rojo" : "verde");
-          document.getElementById("histTextoEstado").textContent = alerta
-            ? "Alerta por acumulación de faltas"
-            : "Seguimiento regular";
-          document.getElementById("histNota").textContent = alerta
-            ? "Supera el límite de 3 faltas; requiere revisión."
-            : "Dentro del rango normal de asistencia.";
+          if (punto) punto.className = "punto-estado-modal " + color;
+
+          if (color === "rojo") {
+            document.getElementById("histTextoEstado").textContent = "Estado crítico por inasistencias";
+            document.getElementById("histNota").textContent =
+              "Supera las 4 inasistencias (5 o más); requiere seguimiento inmediato.";
+          } else if (color === "amarillo") {
+            document.getElementById("histTextoEstado").textContent = "Preventivo por inasistencias";
+            document.getElementById("histNota").textContent =
+              "Se encuentra entre 3 y 4 inasistencias; vigilar próximas sesiones.";
+          } else {
+            document.getElementById("histTextoEstado").textContent = "Seguimiento regular";
+            document.getElementById("histNota").textContent =
+              "Dentro del rango normal de asistencia (0 a 2 inasistencias).";
+          }
 
           abrirOverlay(modalHist);
         }
@@ -302,6 +324,8 @@
             document.getElementById("editNuevoOriginal").value = filaSeleccionada.dataset.nombre || "";
             document.getElementById("editNuevoNombre").value = filaSeleccionada.dataset.nombre || "";
             document.getElementById("editNuevoRol").value = filaSeleccionada.dataset.instrumento || "";
+            const chkAno = document.getElementById("editNuevoCumplioAno");
+            if (chkAno) chkAno.checked = filaSeleccionada.dataset.esNuevo === "0";
             document.getElementById("editNuevoFaltas").value = filaSeleccionada.dataset.faltas || 0;
             document.getElementById("editNuevoAsistencias").value = filaSeleccionada.dataset.asistencias || 0;
             document.getElementById("editNuevoUltima").value = filaSeleccionada.dataset.ultima || "Sin registro";

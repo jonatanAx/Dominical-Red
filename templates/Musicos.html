@@ -12,19 +12,18 @@
       rel="stylesheet"
     />
 
-    <link rel="stylesheet" href="../static/css/style.css" />
+    <link rel="stylesheet" href="/static/css/style.css" />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     />
-    
   </head>
   <body class="lista-Musicos">
     <header class="burbuja burbuja-asistencia">
       <div class="logo-container">
-        <a href="index.html">
+        <a href="/index.html">
           <img
-            src="../static/img/1-removebg-preview.png"
+            src="/static/img/1-removebg-preview.png"
             alt="Red Dominical"
             class="img-logo"
           />
@@ -32,11 +31,11 @@
       </div>
 
       <nav class="menu" aria-label="Navegación de músicos">
-        <a href="index.html" class="icono-volver" aria-label="Regresar">
+        <a href="/index.html" class="icono-volver" aria-label="Regresar">
           <i class="fa-sharp fa-regular fa-circle-left"></i>
         </a>
 
-        <a href="index.html" class="boton-menu">Musicos</a>
+        <a href="/Musicos.html" class="boton-menu">Musicos</a>
 
         <div class="boton-menu buscador-menu">
           <i class="fa-solid fa-magnifying-glass"></i>
@@ -179,34 +178,84 @@
       </div>
     </div>
 
-    <!-- MODAL AGREGAR MÚSICO -->
+    <!-- MODAL AGREGAR MÚSICO (SELECCIÓN MÚLTIPLE) -->
     <div class="modal-historial-overlay" id="modalAgregarMusico" aria-hidden="true">
       <div class="tarjeta-historial" role="dialog" aria-modal="true">
         <div class="historial-top">
           <div>
-            <span class="historial-etiqueta">Miembro con privilegio musical</span>
-            <h3>Agregar músico</h3>
+            <span class="historial-etiqueta">Miembros con privilegio musical</span>
+            <h3>Agregar músicos</h3>
           </div>
           <button type="button" class="btn-cerrar-historial" id="cerrarAgregarMusico" aria-label="Cerrar">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
-        <form action="/agregar-registro" method="POST" class="form-modal-grid">
+
+        <form action="/agregar-registro" method="POST" class="form-modal-grid" id="formAgregarMusico">
           <input type="hidden" name="origen" value="musicos" />
           <input type="hidden" name="es_musico" value="1" />
+
           <div class="form-campo">
-            <label for="addMusicoNombre">Nombre completo</label>
-            <input type="text" id="addMusicoNombre" name="nombre" required placeholder="Ej. Luis Martínez" />
+            <label for="buscarCandidatoMusico">Buscar en miembros</label>
+            <input
+              type="search"
+              id="buscarCandidatoMusico"
+              placeholder="Filtrar por nombre..."
+              autocomplete="off"
+            />
           </div>
+
+          <div class="barra-rapida-cheques">
+            <span class="texto-contador-cheques" id="contadorCandidatosMusico">0 seleccionados</span>
+            <div class="grupo-botones-cheques">
+              <button type="button" class="btn-mini-accion" id="btnTodosCandidatosMusico">Todos</button>
+              <button type="button" class="btn-mini-accion" id="btnNingunoCandidatosMusico">Ninguno</button>
+            </div>
+          </div>
+
           <div class="form-campo">
-            <label for="addMusicoEdad">Edad</label>
-            <input type="number" id="addMusicoEdad" name="edad" min="1" max="110" placeholder="Ej. 22" />
+            <label>Seleccionar miembros</label>
+            <div class="lista-seleccion-miembros" id="listaCandidatosMusico">
+              {% for cand in candidatos_miembros %}
+              <label
+                class="opcion-miembro-card"
+                data-nombre="{{ cand.nombre }}"
+                data-instrumento="{{ cand.instrumento if cand.instrumento and cand.instrumento != '—' else '' }}"
+              >
+                <div class="opcion-miembro-info">
+                  <span class="opcion-miembro-nombre">{{ cand.nombre }}</span>
+                  <span class="opcion-miembro-sub">
+                    {% if cand.es_musico %}
+                      Músico · {{ cand.instrumento or 'General' }}
+                    {% else %}
+                      Miembro · {{ cand.area or 'Servicio' }}
+                    {% endif %}
+                  </span>
+                </div>
+                <input
+                  type="checkbox"
+                  name="nombres_miembro"
+                  value="{{ cand.nombre }}"
+                  class="check-miembro-musico"
+                />
+              </label>
+              {% else %}
+              <p class="lista-vacia-M">No hay miembros registrados todavía.</p>
+              {% endfor %}
+            </div>
           </div>
+
           <div class="form-campo">
             <label for="addMusicoInst">Instrumento</label>
-            <input type="text" id="addMusicoInst" name="instrumento" required placeholder="Ej. Bajo, Piano, Batería" />
+            <input
+              type="text"
+              id="addMusicoInst"
+              name="instrumento"
+              placeholder="Ej. Bajo, Piano, Batería (opcional si ya tiene)"
+            />
           </div>
-          <button type="submit" class="boton-menu btn-submit-modal">Guardar músico</button>
+
+          <button type="submit" class="boton-menu btn-submit-modal">Guardar músicos</button>
         </form>
       </div>
     </div>
@@ -266,7 +315,7 @@
 
     <div class="img-fondo-Mc">
       <img
-        src="../static/img/guitarra.png"
+        src="/static/img/guitarra.png"
         class="img-MC"
         alt="Notas Musicales"
       />
@@ -346,7 +395,98 @@
           });
         });
 
-        document.getElementById("btnAgregarMusico").addEventListener("click", () => abrirOverlay(modalAdd));
+        const buscarCandidato = document.getElementById("buscarCandidatoMusico");
+        const tarjetasCandidatos = Array.from(
+          document.querySelectorAll("#listaCandidatosMusico .opcion-miembro-card")
+        );
+        const inputInstrumento = document.getElementById("addMusicoInst");
+        const contadorCandidatos = document.getElementById("contadorCandidatosMusico");
+        const btnTodosCandidatos = document.getElementById("btnTodosCandidatosMusico");
+        const btnNingunoCandidatos = document.getElementById("btnNingunoCandidatosMusico");
+        const formAgregarMusico = document.getElementById("formAgregarMusico");
+        let edicionManualInstrumento = false;
+
+        if (inputInstrumento) {
+          inputInstrumento.addEventListener("input", () => {
+            edicionManualInstrumento = inputInstrumento.value.trim().length > 0;
+          });
+        }
+
+        function actualizarEstadoCandidatos() {
+          let total = 0;
+          const instrumentosMarcados = [];
+          tarjetasCandidatos.forEach((tarjeta) => {
+            const check = tarjeta.querySelector(".check-miembro-musico");
+            const marcada = Boolean(check && check.checked);
+            tarjeta.classList.toggle("seleccionada", marcada);
+            if (marcada) {
+              total++;
+              if (tarjeta.dataset.instrumento) {
+                instrumentosMarcados.push(tarjeta.dataset.instrumento);
+              }
+            }
+          });
+          if (contadorCandidatos) {
+            contadorCandidatos.textContent = `${total} ${total === 1 ? "seleccionado" : "seleccionados"}`;
+          }
+          if (inputInstrumento && !edicionManualInstrumento) {
+            inputInstrumento.value = instrumentosMarcados.length === 1 ? instrumentosMarcados[0] : "";
+          }
+        }
+
+        tarjetasCandidatos.forEach((tarjeta) => {
+          const check = tarjeta.querySelector(".check-miembro-musico");
+          if (!check) return;
+          check.addEventListener("change", actualizarEstadoCandidatos);
+        });
+
+        if (btnTodosCandidatos) {
+          btnTodosCandidatos.addEventListener("click", () => {
+            tarjetasCandidatos.forEach((tarjeta) => {
+              if (tarjeta.style.display === "none") return;
+              const check = tarjeta.querySelector(".check-miembro-musico");
+              if (check) check.checked = true;
+            });
+            actualizarEstadoCandidatos();
+          });
+        }
+
+        if (btnNingunoCandidatos) {
+          btnNingunoCandidatos.addEventListener("click", () => {
+            tarjetasCandidatos.forEach((tarjeta) => {
+              const check = tarjeta.querySelector(".check-miembro-musico");
+              if (check) check.checked = false;
+            });
+            edicionManualInstrumento = false;
+            actualizarEstadoCandidatos();
+          });
+        }
+
+        if (formAgregarMusico) {
+          formAgregarMusico.addEventListener("submit", (e) => {
+            const marcados = formAgregarMusico.querySelectorAll(".check-miembro-musico:checked");
+            if (marcados.length === 0) {
+              e.preventDefault();
+              alert("Selecciona al menos un miembro de la lista.");
+            }
+          });
+        }
+
+        if (buscarCandidato) {
+          buscarCandidato.addEventListener("input", () => {
+            const q = buscarCandidato.value.toLowerCase().trim();
+            tarjetasCandidatos.forEach((tarjeta) => {
+              const texto = tarjeta.textContent.toLowerCase();
+              tarjeta.style.display = !q || texto.includes(q) ? "" : "none";
+            });
+          });
+        }
+
+        document.getElementById("btnAgregarMusico").addEventListener("click", () => {
+          edicionManualInstrumento = false;
+          actualizarEstadoCandidatos();
+          abrirOverlay(modalAdd);
+        });
         document.getElementById("cerrarAgregarMusico").addEventListener("click", () => cerrarOverlay(modalAdd));
 
         const editSelector = document.getElementById("editMusicoSelector");
