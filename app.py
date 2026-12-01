@@ -1,21 +1,26 @@
+import csv
 from datetime import date, datetime
+import io
 import os
 import sqlite3
-from flask import Flask, redirect, render_template, request, url_for
+from flask import Flask, Response, redirect, render_template, request, url_for
 
 app = Flask(__name__)
 
+# Ruta base del proyecto y ubicación de la base de datos SQLite local
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, "db.sqlite3")
 
 
 def get_db_connection():
+    """Abre una conexión a SQLite configurada para acceder a columnas por nombre."""
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
 
 
 def init_tables_if_needed(conn):
+    """Crea las tablas principales si no existen y aplica migraciones seguras."""
     conn.execute("""
     CREATE TABLE IF NOT EXISTS asistencia (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -62,7 +67,7 @@ def init_tables_if_needed(conn):
     )
     """)
 
-    # Migraciones seguras si db.sqlite3 ya existía
+    # Migraciones seguras si db.sqlite3 ya existía de versiones anteriores
     cols_miembros = [c["name"] for c in conn.execute("PRAGMA table_info(miembros)").fetchall()]
     if "es_nuevo" not in cols_miembros:
         conn.execute("ALTER TABLE miembros ADD COLUMN es_nuevo INTEGER DEFAULT 0")
@@ -77,6 +82,7 @@ def init_tables_if_needed(conn):
 
 
 def supera_un_ano(fecha_str):
+    """Evalúa si una fecha (DD/MM/AAAA o AAAA-MM-DD) tiene 365 días o más."""
     if not fecha_str:
         return False
     for fmt in ("%d/%m/%Y", "%Y-%m-%d"):
@@ -89,9 +95,14 @@ def supera_un_ano(fecha_str):
     return False
 
 
+# ==========================================
+# VISTAS PRINCIPALES (RENDER HTML / JINJA2)
+# ==========================================
+
 @app.route("/")
 @app.route("/index.html")
 def index():
+    """Renderiza la vista principal con asistencias recientes y miembros."""
     conn = get_db_connection()
     init_tables_if_needed(conn)
     asistencias = conn.execute(
@@ -116,6 +127,7 @@ def index():
 
 @app.route("/Asistencia.html")
 def asistencia():
+    """Agrupa los registros de asistencia por sesión/fecha para mostrar tarjetas."""
     conn = get_db_connection()
     init_tables_if_needed(conn)
 
@@ -157,6 +169,7 @@ def asistencia():
 
 @app.route("/tomar-asistencia", methods=["POST"])
 def tomar_asistencia():
+    """Registra asistencias de una sesión e incrementa faltas a quienes no asistieron."""
     seleccionados = request.form.getlist("nombres")
     extra = (request.form.get("nombre_extra") or "").strip()
     fecha_tarjeta = (request.form.get("fecha_tarjeta") or "").strip()
@@ -257,6 +270,7 @@ def tomar_asistencia():
 
 @app.route("/eliminar-tarjeta-asistencia", methods=["POST"])
 def eliminar_tarjeta_asistencia():
+    """Elimina los registros de asistencia asociados a una sesión o fecha."""
     sesion = (request.form.get("sesion") or "").strip()
     fecha = (request.form.get("fecha") or "").strip()
 
@@ -276,6 +290,7 @@ def eliminar_tarjeta_asistencia():
 
 @app.route("/Miembros.html")
 def miembros():
+    """Lista general de miembros con sus roles, estado de nuevo y faltas."""
     conn = get_db_connection()
     init_tables_if_needed(conn)
     lista_miembros = conn.execute(
@@ -296,6 +311,7 @@ def miembros():
 
 @app.route("/Miembros-Nuevos.html")
 def miembros_nuevos():
+    """Lista filtrada de miembros marcados como nuevos (es_nuevo = 1)."""
     conn = get_db_connection()
     init_tables_if_needed(conn)
     lista_nuevos = conn.execute(
@@ -317,6 +333,7 @@ def miembros_nuevos():
 
 @app.route("/Musicos.html")
 def musicos():
+    """Sincroniza miembros con privilegio musical y renderiza la vista de músicos."""
     conn = get_db_connection()
     init_tables_if_needed(conn)
 
@@ -344,11 +361,24 @@ def musicos():
             )
     conn.commit()
 
+    # Se incluye area y es_nuevo desde miembros para mostrar puntos de rol/estado en el historial
     lista_musicos = conn.execute(
         """
-        SELECT id, miembro_id, nombre, edad, instrumento, faltas, asistencias, ultima_falta
-        FROM musicos
-        ORDER BY id DESC
+        SELECT
+            mu.id,
+            mu.miembro_id,
+            mu.nombre,
+            mu.edad,
+            mu.instrumento,
+            mu.faltas,
+            mu.asistencias,
+            mu.ultima_falta,
+            COALESCE(m.area, '') AS area,
+            COALESCE(m.es_nuevo, 0) AS es_nuevo
+        FROM musicos mu
+        LEFT JOIN miembros m
+            ON mu.miembro_id = m.id OR LOWER(TRIM(mu.nombre)) = LOWER(TRIM(m.nombre))
+        ORDER BY mu.id DESC
         """
     ).fetchall()
 
@@ -371,22 +401,28 @@ def musicos():
 
 @app.route("/Faltas.html")
 def faltas():
+    """Consulta personas con faltas > 0 tanto en músicos como en miembros."""
     conn = get_db_connection()
     init_tables_if_needed(conn)
 
     personas_faltas = conn.execute(
         """
         SELECT
-            id,
-            nombre,
-            edad,
-            instrumento,
+            mu.id,
+            mu.nombre,
+            mu.edad,
+            COALESCE(m.area, '') AS area,
+            mu.instrumento,
             'Músico' AS categoria,
-            faltas,
-            asistencias,
-            ultima_falta
-        FROM musicos
-        WHERE faltas > 0
+            1 AS es_musico,
+            COALESCE(m.es_nuevo, 0) AS es_nuevo,
+            mu.faltas,
+            mu.asistencias,
+            mu.ultima_falta
+        FROM musicos mu
+        LEFT JOIN miembros m
+            ON mu.miembro_id = m.id OR LOWER(TRIM(mu.nombre)) = LOWER(TRIM(m.nombre))
+        WHERE mu.faltas > 0
 
         UNION ALL
 
@@ -394,8 +430,11 @@ def faltas():
             id,
             nombre,
             edad,
+            area,
             area AS instrumento,
             'Miembro' AS categoria,
+            0 AS es_musico,
+            COALESCE(es_nuevo, 0) AS es_nuevo,
             faltas,
             asistencias,
             ultima_falta
@@ -419,8 +458,142 @@ def faltas():
     )
 
 
+# ==========================================
+# ENDPOINT DE EXPORTACIÓN A CSV / EXCEL
+# ==========================================
+
+@app.route("/exportar")
+def exportar_datos():
+    """
+    Endpoint de exportación que genera y descarga un archivo .csv compatible con Excel.
+    Parámetro query `tipo`:
+      - `nuevos`   -> miembros_nuevos.csv
+      - `musicos`  -> musicos.csv
+      - `faltas`   -> faltas.csv
+      - `miembros` (por defecto) -> miembros_general.csv
+    """
+    tipo = (request.args.get("tipo") or "miembros").strip().lower()
+    conn = get_db_connection()
+    init_tables_if_needed(conn)
+
+    # Buffer en memoria y separador ';' para abrir limpio en Excel en español
+    output = io.StringIO()
+    writer = csv.writer(output, delimiter=";")
+
+    if tipo == "nuevos":
+        nombre_archivo = "miembros_nuevos.csv"
+        filas = conn.execute(
+            """
+            SELECT nombre, edad, area, faltas, asistencias, ultima_falta, fecha_ingreso
+            FROM miembros
+            WHERE es_nuevo = 1
+            ORDER BY nombre ASC
+            """
+        ).fetchall()
+        writer.writerow(["Nombre", "Edad", "Área", "Faltas", "Asistencias", "Última Falta", "Fecha Ingreso"])
+        for m in filas:
+            writer.writerow([
+                m["nombre"],
+                m["edad"] if m["edad"] is not None else "",
+                m["area"] or "",
+                m["faltas"] or 0,
+                m["asistencias"] or 0,
+                m["ultima_falta"] or "Sin registro",
+                m["fecha_ingreso"] or "",
+            ])
+
+    elif tipo == "musicos":
+        nombre_archivo = "musicos.csv"
+        filas = conn.execute(
+            """
+            SELECT nombre, edad, instrumento, faltas, asistencias, ultima_falta
+            FROM musicos
+            ORDER BY nombre ASC
+            """
+        ).fetchall()
+        writer.writerow(["Nombre", "Edad", "Instrumento", "Faltas", "Asistencias", "Última Falta"])
+        for m in filas:
+            writer.writerow([
+                m["nombre"],
+                m["edad"] if m["edad"] is not None else "",
+                m["instrumento"] or "",
+                m["faltas"] or 0,
+                m["asistencias"] or 0,
+                m["ultima_falta"] or "Sin registro",
+            ])
+
+    elif tipo == "faltas":
+        nombre_archivo = "faltas.csv"
+        filas = conn.execute(
+            """
+            SELECT nombre, instrumento, 'Músico' AS categoria, faltas, asistencias, ultima_falta
+            FROM musicos
+            WHERE faltas > 0
+            UNION ALL
+            SELECT nombre, area AS instrumento, 'Miembro' AS categoria, faltas, asistencias, ultima_falta
+            FROM miembros
+            WHERE faltas > 0 AND es_musico = 0
+            ORDER BY faltas DESC, nombre ASC
+            """
+        ).fetchall()
+        writer.writerow(["Nombre", "Categoría", "Área / Instrumento", "Faltas", "Estado Color", "Asistencias", "Última Falta"])
+        for m in filas:
+            f = m["faltas"] or 0
+            estado = "Rojo (5+)" if f > 4 else ("Amarillo (3-4)" if f >= 3 else "Verde (0-2)")
+            writer.writerow([
+                m["nombre"],
+                m["categoria"],
+                m["instrumento"] or "",
+                f,
+                estado,
+                m["asistencias"] or 0,
+                m["ultima_falta"] or "Sin registro",
+            ])
+
+    else:
+        nombre_archivo = "miembros_general.csv"
+        filas = conn.execute(
+            """
+            SELECT nombre, edad, area, es_musico, es_nuevo, instrumento, faltas, asistencias, ultima_falta, fecha_ingreso
+            FROM miembros
+            ORDER BY nombre ASC
+            """
+        ).fetchall()
+        writer.writerow([
+            "Nombre", "Edad", "Área / Rol", "Es Músico", "Instrumento",
+            "Es Nuevo", "Faltas", "Asistencias", "Última Falta", "Fecha Ingreso"
+        ])
+        for m in filas:
+            writer.writerow([
+                m["nombre"],
+                m["edad"] if m["edad"] is not None else "",
+                m["area"] or "",
+                "Sí" if m["es_musico"] else "No",
+                m["instrumento"] or "",
+                "Sí" if m["es_nuevo"] else "No",
+                m["faltas"] or 0,
+                m["asistencias"] or 0,
+                m["ultima_falta"] or "Sin registro",
+                m["fecha_ingreso"] or "",
+            ])
+
+    conn.close()
+
+    # utf-8-sig agrega BOM para que Excel reconozca tildes y 'ñ' sin problema
+    return Response(
+        output.getvalue().encode("utf-8-sig"),
+        mimetype="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f"attachment; filename={nombre_archivo}"},
+    )
+
+
+# ==========================================
+# ACCIONES DE FORMULARIOS (CREAR / EDITAR / ELIMINAR)
+# ==========================================
+
 @app.route("/agregar-registro", methods=["POST"])
 def agregar_registro():
+    """Agrega faltas, miembros nuevos o asigna privilegio de músico a miembros."""
     origen = (request.form.get("origen") or "miembros").strip()
     if origen == "musicos":
         lista_nombres = [n.strip() for n in request.form.getlist("nombres_miembro") if n.strip()]
@@ -578,6 +751,7 @@ def agregar_registro():
 
 @app.route("/editar-registro", methods=["POST"])
 def editar_registro():
+    """Actualiza datos, rol/área, estado de nuevo, asistencias o faltas de un registro."""
     origen = (request.form.get("origen") or "miembros").strip()
     nombre_original = (request.form.get("nombre_original") or "").strip()
     nuevo_nombre = (request.form.get("nombre") or nombre_original).strip()
@@ -605,14 +779,25 @@ def editar_registro():
             (nombre_original,),
         ).fetchone()
 
-        area_final = area_rol if area_rol else (rol_o_area if (actual and not actual["es_musico"] and rol_o_area) else "")
-        inst_final = rol_o_area if (actual and actual["es_musico"] and rol_o_area) else (
-            "Voz / General" if area_final.lower() in ("musicos", "músicos") else ""
-        )
-        es_musico_final = 1 if (
-            (actual and actual["es_musico"])
-            or area_final.lower() in ("musicos", "músicos")
-        ) else 0
+        # Prioriza el selector Área / Rol (ej. "Pastor", "Servicio", "Músicos", etc.)
+        area_final = area_rol if area_rol else (actual["area"] if actual else "Servicio")
+        area_lower = area_final.lower()
+
+        # Solo se considera músico si el área elegida es músicos o si ya era músico y no cambió a Pastor
+        if area_lower in ("musicos", "músicos"):
+            es_musico_final = 1
+        elif area_lower == "pastor":
+            es_musico_final = 0
+        else:
+            es_musico_final = 1 if (actual and actual["es_musico"]) else 0
+
+        if es_musico_final == 1:
+            inst_final = rol_o_area or (
+                actual["instrumento"] if actual and actual["instrumento"] and actual["instrumento"] != "—" else "Voz / General"
+            )
+        else:
+            # Si es Pastor u otra área sin privilegio musical, limpiamos el instrumento para que no estorbe
+            inst_final = "—"
 
         fecha_ing_final = fecha_ingreso if fecha_ingreso else (actual["fecha_ingreso"] if actual else "")
         es_nuevo_final = 0 if (mas_de_un_ano or supera_un_ano(fecha_ing_final)) else (actual["es_nuevo"] if actual else 0)
@@ -622,10 +807,10 @@ def editar_registro():
             UPDATE miembros
             SET nombre = ?,
                 edad = COALESCE(?, edad),
-                area = CASE WHEN ? != '' THEN ? ELSE area END,
+                area = ?,
                 es_musico = ?,
                 es_nuevo = ?,
-                instrumento = CASE WHEN ? != '' THEN ? ELSE instrumento END,
+                instrumento = ?,
                 fecha_ingreso = CASE WHEN ? != '' THEN ? ELSE fecha_ingreso END,
                 faltas = ?,
                 asistencias = ?,
@@ -636,10 +821,8 @@ def editar_registro():
                 nuevo_nombre,
                 edad,
                 area_final,
-                area_final,
                 es_musico_final,
                 es_nuevo_final,
-                inst_final,
                 inst_final,
                 fecha_ing_final,
                 fecha_ing_final,
@@ -655,7 +838,6 @@ def editar_registro():
                 "SELECT id FROM musicos WHERE LOWER(TRIM(nombre)) = LOWER(TRIM(?))",
                 (nombre_original,),
             ).fetchone()
-            inst_musico = inst_final or (actual["instrumento"] if actual and actual["instrumento"] != "—" else "Voz / General")
             if musico_row:
                 conn.execute(
                     """
@@ -668,7 +850,7 @@ def editar_registro():
                         ultima_falta = ?
                     WHERE id = ?
                     """,
-                    (nuevo_nombre, edad, inst_musico, faltas_num, asistencias_num, ultima_falta, musico_row["id"]),
+                    (nuevo_nombre, edad, inst_final, faltas_num, asistencias_num, ultima_falta, musico_row["id"]),
                 )
             else:
                 conn.execute(
@@ -680,12 +862,18 @@ def editar_registro():
                         actual["id"] if actual else None,
                         nuevo_nombre,
                         edad,
-                        inst_musico,
+                        inst_final,
                         faltas_num,
                         asistencias_num,
                         ultima_falta,
                     ),
                 )
+        else:
+            # Si dejó de ser músico (por ejemplo, pasó a Pastor), se quita de la tabla musicos
+            conn.execute(
+                "DELETE FROM musicos WHERE LOWER(TRIM(nombre)) = LOWER(TRIM(?))",
+                (nombre_original,),
+            )
 
         conn.execute(
             "UPDATE faltas SET nombre = ? WHERE LOWER(TRIM(nombre)) = LOWER(TRIM(?))",
@@ -708,6 +896,7 @@ def editar_registro():
 
 @app.route("/eliminar-registro", methods=["POST"])
 def eliminar_registro():
+    """Limpia faltas, quita privilegio musical o elimina un miembro según `origen`."""
     origen = (request.form.get("origen") or "miembros").strip()
     nombre = (request.form.get("nombre") or "").strip()
 
@@ -749,4 +938,5 @@ def eliminar_registro():
 
 
 if __name__ == "__main__":
+    # Levanta el servidor local de Flask en http://127.0.0.1:5000
     app.run(host="0.0.0.0", port=5000, debug=True)

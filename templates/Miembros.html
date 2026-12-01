@@ -21,7 +21,7 @@
   <body class="vista-miembros">
     <header class="burbuja burbuja-miembros">
       <div class="logo-container">
-        <a href="/index.html">
+        <a href="index.html">
           <img
             src="/static/img/1-removebg-preview.png"
             alt="Red Dominical"
@@ -31,12 +31,12 @@
       </div>
 
       <nav class="menu-M" aria-label="Navegación de miembros">
-        <a href="/index.html" class="icono-volver" aria-label="Regresar">
+        <a href="index.html" class="icono-volver" aria-label="Regresar">
           <i class="fa-sharp fa-regular fa-circle-left"></i>
         </a>
 
-        <a href="/Miembros.html" class="boton-menu">Miembros</a>
-        <a href="/Asistencia.html" class="boton-menu">Asistencia</a>
+        <a href="Miembros.html" class="boton-menu">Miembros</a>
+        <a href="Asistencia.html" class="boton-menu">Asistencia</a>
 
         <div class="boton-menu buscador-menu">
           <i class="fa-solid fa-magnifying-glass"></i>
@@ -54,9 +54,17 @@
     <main class="area-Miembros">
       <div class="panel-asistencia-M">
         <div class="acciones-M">
-          <a href="/Miembros-Nuevos.html" class="btn-nuevos-M"
+          <a href="Miembros-Nuevos.html" class="btn-nuevos-M"
             >Miembros Nuevos</a
           >
+          <a
+            href="/exportar?tipo=miembros"
+            class="btn-icono-M"
+            aria-label="Exportar Miembros"
+            title="Exportar miembros a CSV / Excel"
+          >
+            <i class="fa-solid fa-file-export"></i>
+          </a>
           <button
             type="button"
             id="btnInfoColores"
@@ -93,13 +101,13 @@
             {% for miembro in miembros %} {% set f = miembro.faltas or 0 %} {%
             if f > 4 %} {% set color_act = 'rojo' %} {% elif f >= 3 %} {% set
             color_act = 'amarillo' %} {% else %} {% set color_act = 'verde' %}
-            {% endif %} {% set area_low = (miembro.area or '') | lower |
-            replace('ú', 'u') %} {% if 'pastor' in area_low %} {% set rol_clase
-            = 'pastor' %} {% elif 'music' in area_low or miembro.es_musico %} {%
-            set rol_clase = 'musicos' %} {% elif 'diacon' in area_low %} {% set
-            rol_clase = 'diaconisas' %} {% elif 'maestr' in area_low %} {% set
-            rol_clase = 'maestros' %} {% else %} {% set rol_clase = '' %} {%
-            endif %}
+            {% endif %} {% set area_low = ((miembro.area or '') ~ ' ' ~
+            (miembro.instrumento or '')) | lower | replace('ú', 'u') %} {% if
+            'pastor' in area_low %} {% set rol_clase = 'pastor' %} {% elif
+            'music' in area_low or miembro.es_musico %} {% set rol_clase =
+            'musicos' %} {% elif 'diacon' in area_low %} {% set rol_clase =
+            'diaconisas' %} {% elif 'maestr' in area_low %} {% set rol_clase =
+            'maestros' %} {% else %} {% set rol_clase = '' %} {% endif %}
 
             <li
               class="item-miembro-M fila-clickeable"
@@ -127,7 +135,7 @@
                   {% if rol_clase %}
                   <span
                     class="punto-rol {{ rol_clase }}"
-                    title="Rol: {{ miembro.area }}"
+                    title="Rol: {{ 'Pastor' if rol_clase == 'pastor' else miembro.area }}"
                   ></span>
                   {% endif %}
                 </span>
@@ -233,7 +241,7 @@
             <div class="leyenda-texto">
               <span class="leyenda-titulo">Puntos de Rol</span>
               <span class="leyenda-desc">
-                Músicos: vino · Pastor: amarillo · Diaconisas: rosa · Maestros:
+                Músicos: vino · Pastor: naranja · Diaconisas: rosa · Maestros:
                 negro.
               </span>
             </div>
@@ -496,7 +504,7 @@
             });
           }
 
-          // Puntos de rol / privilegios
+          // Puntos de rol / privilegios (Pastor en naranja)
           if (textoPrivilegios.includes("pastor")) {
             puntos.push({ clase: "punto-rol pastor", titulo: "Pastor" });
           }

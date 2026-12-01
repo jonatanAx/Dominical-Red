@@ -790,6 +790,7 @@ body {
   font-style: italic;
 }
 
+/* Puntos de estado en filas de Músicos */
 .punto-Mc {
   display: inline-block;
   width: 11px;
@@ -805,6 +806,11 @@ body {
 .punto-Mc.amarillo {
   background-color: #f5c400;
   box-shadow: 0 0 0 3px rgba(245, 196, 0, 0.24);
+}
+
+.punto-Mc.naranja {
+  background-color: #ff7b00;
+  box-shadow: 0 0 0 3px rgba(255, 123, 0, 0.24);
 }
 
 .punto-Mc.rojo {
@@ -928,6 +934,7 @@ body {
   list-style: none;
 }
 
+/* Puntos de estado en filas de Faltas */
 .punto-Ft {
   display: inline-block;
   width: 11px;
@@ -943,6 +950,11 @@ body {
 .punto-Ft.amarillo {
   background-color: #f5c400;
   box-shadow: 0 0 0 3px rgba(245, 196, 0, 0.24);
+}
+
+.punto-Ft.naranja {
+  background-color: #ff7b00;
+  box-shadow: 0 0 0 3px rgba(255, 123, 0, 0.24);
 }
 
 .punto-Ft.rojo {
@@ -1054,6 +1066,15 @@ body {
   margin-bottom: 18px;
 }
 
+/* Contenedor de puntos de privilegios dentro del modal de historial */
+.historial-privilegios-puntos {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Punto de estado dentro del encabezado de modales */
 .punto-estado-modal {
   width: 10px;
   height: 10px;
@@ -1069,6 +1090,11 @@ body {
 .punto-estado-modal.amarillo {
   background-color: #f5c400;
   box-shadow: 0 0 0 3px rgba(245, 196, 0, 0.24);
+}
+
+.punto-estado-modal.naranja {
+  background-color: #ff7b00;
+  box-shadow: 0 0 0 3px rgba(255, 123, 0, 0.24);
 }
 
 .punto-estado-modal.rojo {
@@ -1350,7 +1376,7 @@ body {
   color: #A3080B;
 }
 
-/* Indicadores de puntos en filas */
+/* Indicadores de puntos en filas y modales */
 .grupo-puntos-estado {
   display: inline-flex;
   align-items: center;
@@ -1376,6 +1402,11 @@ body {
   box-shadow: 0 0 0 3px rgba(245, 196, 0, 0.24);
 }
 
+.punto-actividad.naranja {
+  background-color: #ff7b00;
+  box-shadow: 0 0 0 3px rgba(255, 123, 0, 0.24);
+}
+
 .punto-actividad.rojo {
   background-color: #ff0000;
   box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.22);
@@ -1391,7 +1422,17 @@ body {
   flex-shrink: 0;
 }
 
-/* Puntos de rol ministerial en Área */
+.punto-naranja {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #ff7b00;
+  box-shadow: 0 0 0 3px rgba(255, 123, 0, 0.24);
+  flex-shrink: 0;
+}
+
+/* Puntos de rol ministerial en Área (Pastor en naranja) */
 .punto-rol {
   display: inline-block;
   width: 10px;
@@ -1401,8 +1442,8 @@ body {
 }
 
 .punto-rol.pastor {
-  background-color: #f5c400;
-  box-shadow: 0 0 0 3px rgba(245, 196, 0, 0.24);
+  background-color: #ff7b00;
+  box-shadow: 0 0 0 3px rgba(255, 123, 0, 0.24);
 }
 
 .punto-rol.musicos {
@@ -1418,6 +1459,11 @@ body {
 .punto-rol.maestros {
   background-color: #11120d;
   box-shadow: 0 0 0 3px rgba(17, 18, 13, 0.22);
+}
+
+.punto-rol.naranja {
+  background-color: #ff7b00;
+  box-shadow: 0 0 0 3px rgba(255, 123, 0, 0.24);
 }
 
 .nombre-con-badge {
